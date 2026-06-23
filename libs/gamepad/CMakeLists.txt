@@ -10,7 +10,7 @@ pkg_check_modules(UDEV REQUIRED IMPORTED_TARGET libudev)
 
 cpp_unit(
   NAME gamepad
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     sync
     thinsys-io

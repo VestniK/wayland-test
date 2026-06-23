@@ -7,7 +7,7 @@ find_package(Tracy REQUIRED)
 
 cpp_unit(
   NAME colorcube
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     anime
     asio::asio

@@ -5,7 +5,7 @@ find_package(thinsys REQUIRED)
 
 cpp_unit(
   NAME sprite
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     asio::asio
     cli

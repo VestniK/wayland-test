@@ -5,7 +5,7 @@ find_package(VulkanHeaders REQUIRED COMPONENTS Headers)
 
 cpp_unit(
   NAME castle
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     asio::asio
     cli

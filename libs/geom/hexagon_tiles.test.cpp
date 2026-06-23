@@ -64,9 +64,9 @@ TEST_CASE("generate_flat_landscape", "[landscape]") {
   const auto columns = GENERATE(range(1, 4));
   const auto rows = GENERATE(range(2, 4));
   const auto radius = (10.f * cm) * GENERATE(range(9, 11));
-  INFO(std::format("{}x{} hexagons of size {}", columns, rows, radius));
-  const auto land = hexagon_tiles<glm::vec2>::generate(radius, columns, rows, std::identity{});
+  INFO(std::format("{}x{} hexagons of size {}cm", columns, rows, radius.numerical_value_in(cm)));
   auto tiles_unit = hexagon_tiles<glm::vec2>::radius_t::unit;
+  const auto land = hexagon_tiles<glm::vec2>::generate(radius, columns, rows, std::identity{});
 
   SECTION("covers flat rectangular area") {
     auto vert = land.verticies();

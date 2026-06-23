@@ -4,7 +4,7 @@ find_package(mp-units REQUIRED)
 
 cpp_unit(
   NAME geom
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     glm::glm
     mp-units::systems

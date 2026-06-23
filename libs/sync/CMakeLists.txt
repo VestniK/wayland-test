@@ -3,7 +3,7 @@ find_package(Catch2 REQUIRED)
 
 cpp_unit(
   NAME sync
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     asio::asio
   TEST_LIBS

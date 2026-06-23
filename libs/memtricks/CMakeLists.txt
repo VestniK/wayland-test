@@ -2,7 +2,7 @@ find_package(Catch2 REQUIRED)
 
 cpp_unit(
   NAME memtricks
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
   TEST_LIBS
     Catch2::Catch2

@@ -5,7 +5,7 @@ find_package(thinsys REQUIRED)
 
 cpp_unit(
   NAME wlwnd
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     anime
     sync

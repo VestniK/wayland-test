@@ -5,7 +5,7 @@ find_package(spdlog REQUIRED)
 
 cpp_unit(
   NAME vlk
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     Vulkan::Headers
     GPUOpen::VulkanMemoryAllocator

@@ -2,7 +2,7 @@ find_package(glm REQUIRED)
 
 cpp_unit(
   NAME gamepad-types
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     glm::glm
   TEST_LIBS

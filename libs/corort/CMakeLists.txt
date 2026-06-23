@@ -7,7 +7,7 @@ pkg_check_modules(SYSTEMD REQUIRED IMPORTED_TARGET libsystemd)
 
 cpp_unit(
   NAME corort
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     asio::asio
     spdlog::spdlog

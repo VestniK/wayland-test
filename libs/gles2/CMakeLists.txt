@@ -4,7 +4,7 @@ find_package(OpenGL REQUIRED COMPONENTS OpenGL)
 
 cpp_unit(
   NAME gles2
-  STD cxx_std_23
+  STD cxx_std_26
   LIBS
     memtricks
     OpenGL::OpenGL
