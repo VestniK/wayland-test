@@ -29,6 +29,7 @@ target_compile_definitions(castle.lib PRIVATE
 target_sources(castle.lib PRIVATE
   FILE_SET CXX_MODULES
   FILES
+    prepare_instance.cppm
     scene.cppm
 )
 set_property(TARGET castle PROPERTY CXX_SCAN_FOR_MODULES On)

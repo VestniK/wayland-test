@@ -11,7 +11,7 @@
 #include <libs/wlwnd/gui_shell.hpp>
 #include <libs/wlwnd/vsync_frames.hpp>
 
-#include <apps/castle/prepare_instance.hpp>
+import castle.prepare_instance;
 
 static_assert(renderer<renderer_iface>);
 

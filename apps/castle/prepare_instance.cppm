@@ -1,6 +1,7 @@
-#include "prepare_instance.hpp"
+module;
 
 #include <algorithm>
+#include <memory>
 #include <optional>
 #include <span>
 
@@ -14,14 +15,26 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
+#include <libs/anime/clock.hpp>
+#include <libs/geom/geom.hpp>
 #include <libs/img/load.hpp>
 #include <libs/img/text.hpp>
 #include <libs/memtricks/member.hpp>
 #include <libs/memtricks/projections.hpp>
 #include <libs/sfx/sfx.hpp>
 
+export module castle.prepare_instance;
+
 import castle.scene;
 import vlk;
+
+export struct renderer_iface {
+  virtual void resize(size sz) = 0;
+  virtual void draw(frames_clock::time_point ts) = 0;
+  virtual ~renderer_iface() noexcept = default;
+};
+
+export std::unique_ptr<renderer_iface> make_vk_renderer(wl_display& display, wl_surface& surf, size sz);
 
 extern "C" {
 extern const std::byte _binary_triangle_vert_spv_start[];
