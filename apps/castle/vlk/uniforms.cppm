@@ -44,6 +44,7 @@ constexpr bool is_image_descriptor_type(vk::DescriptorType type) noexcept {
   case eInlineUniformBlock:
   case eInputAttachment:
   case eStorageBuffer:
+  case eTensorARM:
   case eAccelerationStructureKHR:
   case eAccelerationStructureNV:
   case ePartitionedAccelerationStructureNV:

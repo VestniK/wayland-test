@@ -3,7 +3,6 @@
 #include <format>
 #include <numeric>
 
-#include <mp-units/format.h>
 #include <mp-units/systems/si.h>
 
 #include <catch2/catch_approx.hpp>
