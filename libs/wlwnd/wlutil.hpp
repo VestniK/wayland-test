@@ -10,6 +10,7 @@
 #include <libs/geom/geom.hpp>
 
 struct wl_egl_window;
+struct wl_egl_window;
 extern "C" {
 void wl_egl_window_destroy(struct wl_egl_window* egl_window);
 }
@@ -19,30 +20,30 @@ namespace wl {
 using std::literals::operator""sv;
 
 struct deleter {
-  void operator()(wl_buffer* ptr) noexcept { wl_buffer_destroy(ptr); }
-  void operator()(wl_callback* ptr) noexcept { wl_callback_destroy(ptr); }
-  void operator()(wl_compositor* ptr) noexcept { wl_compositor_destroy(ptr); }
-  void operator()(wl_display* ptr) noexcept { wl_display_disconnect(ptr); }
+  void operator()(wl_buffer* ptr) noexcept;
+  void operator()(wl_callback* ptr) noexcept;
+  void operator()(wl_compositor* ptr) noexcept;
+  void operator()(wl_display* ptr) noexcept;
   void operator()(wl_egl_window* ptr) noexcept { wl_egl_window_destroy(ptr); }
-  void operator()(wl_event_queue* ptr) noexcept { wl_event_queue_destroy(ptr); }
-  void operator()(wl_keyboard* ptr) noexcept { wl_keyboard_destroy(ptr); }
-  void operator()(wl_output* ptr) noexcept { wl_output_destroy(ptr); }
-  void operator()(wl_pointer* ptr) noexcept { wl_pointer_destroy(ptr); }
-  void operator()(wl_registry* ptr) noexcept { wl_registry_destroy(ptr); }
-  void operator()(wl_seat* ptr) noexcept { wl_seat_destroy(ptr); }
-  void operator()(wl_shell* ptr) noexcept { wl_shell_destroy(ptr); }
-  void operator()(wl_shell_surface* ptr) noexcept { wl_shell_surface_destroy(ptr); }
-  void operator()(wl_shm* ptr) noexcept { wl_shm_destroy(ptr); }
-  void operator()(wl_shm_pool* ptr) noexcept { wl_shm_pool_destroy(ptr); }
-  void operator()(wl_subcompositor* ptr) noexcept { wl_subcompositor_destroy(ptr); }
-  void operator()(wl_subsurface* ptr) noexcept { wl_subsurface_destroy(ptr); }
-  void operator()(wl_surface* ptr) noexcept { wl_surface_destroy(ptr); }
+  void operator()(wl_event_queue* ptr) noexcept;
+  void operator()(wl_keyboard* ptr) noexcept;
+  void operator()(wl_output* ptr) noexcept;
+  void operator()(wl_pointer* ptr) noexcept;
+  void operator()(wl_registry* ptr) noexcept;
+  void operator()(wl_seat* ptr) noexcept;
+  void operator()(wl_shell* ptr) noexcept;
+  void operator()(wl_shell_surface* ptr) noexcept;
+  void operator()(wl_shm* ptr) noexcept;
+  void operator()(wl_shm_pool* ptr) noexcept;
+  void operator()(wl_subcompositor* ptr) noexcept;
+  void operator()(wl_subsurface* ptr) noexcept;
+  void operator()(wl_surface* ptr) noexcept;
 
-  void operator()(ivi_application* ptr) noexcept { ivi_application_destroy(ptr); }
-  void operator()(ivi_surface* ptr) noexcept { ivi_surface_destroy(ptr); }
-  void operator()(xdg_wm_base* ptr) noexcept { xdg_wm_base_destroy(ptr); }
-  void operator()(xdg_surface* ptr) noexcept { xdg_surface_destroy(ptr); }
-  void operator()(xdg_toplevel* ptr) noexcept { xdg_toplevel_destroy(ptr); }
+  void operator()(ivi_application* ptr) noexcept;
+  void operator()(ivi_surface* ptr) noexcept;
+  void operator()(xdg_wm_base* ptr) noexcept;
+  void operator()(xdg_surface* ptr) noexcept;
+  void operator()(xdg_toplevel* ptr) noexcept;
 };
 template <typename T>
 using unique_ptr = std::unique_ptr<T, deleter>;

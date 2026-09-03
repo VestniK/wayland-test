@@ -3,37 +3,34 @@ find_package(Catch2 REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(VulkanHeaders REQUIRED COMPONENTS Headers)
 
-cpp_unit(
-  NAME castle
-  STD cxx_std_26
-  LIBS
-    asio::asio
-    cli
-    corort
-    img
-    sfx
-    spdlog::spdlog
-    vlk
-    Vulkan::Headers
-    wlwnd
-    xdg
-  TEST_LIBS
-    Catch2::Catch2
-    Catch2::Catch2WithMain
-  TEST_ARGS --order rand --rng-seed time
-)
-target_compile_definitions(castle.lib PRIVATE
-  VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1
-  VK_USE_PLATFORM_WAYLAND_KHR
-)
-target_sources(castle.lib PRIVATE
+add_executable(castle
+  draw_scene.cpp
+  main.cpp
+  vulkan_dispatcher.cpp)
+target_sources(castle PRIVATE
   FILE_SET CXX_MODULES
   FILES
     prepare_instance.cppm
     scene.cppm
 )
+target_link_libraries(castle PRIVATE
+  asio::asio
+  cli
+  corort
+  img
+  sfx
+  spdlog::spdlog
+  vlk
+  Vulkan::Headers
+  wlwnd
+  xdg
+)
+target_compile_features(castle PRIVATE cxx_std_26)
+target_compile_definitions(castle PRIVATE
+  VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1
+  VK_USE_PLATFORM_WAYLAND_KHR
+)
 set_property(TARGET castle PROPERTY CXX_SCAN_FOR_MODULES On)
-set_property(TARGET castle.lib PROPERTY CXX_SCAN_FOR_MODULES On)
 
 find_program(GLSLC NAMES glslc REQUIRED)
 find_program(LD NAMES ld lld REQUIRED)
