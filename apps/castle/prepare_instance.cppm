@@ -283,15 +283,8 @@ public:
         render_pass_{
             make_render_pass(gpu_.dev(), swapchain_info.imageFormat, gpu_.find_max_usable_samples())
         },
-        render_target_{
-            gpu_.dev(),
-            gpu_.memory_properties(),
-            gpu_.create_presentation_queue(),
-            std::move(surf),
-            swapchain_info,
-            *render_pass_,
-            gpu_.find_max_usable_samples()
-        },
+        render_target_{gpu_.dev(),     gpu_.allocator(), gpu_.create_presentation_queue(), std::move(surf),
+                       swapchain_info, *render_pass_,    gpu_.find_max_usable_samples()},
         cmd_buffs_{gpu_.create_cmd_buffs<1>()},
         resource_uploader_{gpu_.dev(), gpu_.allocator(), cmd_buffs_.queue()},
         uniforms_{
@@ -346,7 +339,7 @@ public:
     const auto extent = as_extent(sz);
 
     render_target_.resize(
-        gpu_.dev(), gpu_.memory_properties(), *render_pass_, gpu_.find_max_usable_samples(),
+        gpu_.dev(), gpu_.allocator(), *render_pass_, gpu_.find_max_usable_samples(),
         gpu_.make_swapchain_info(render_target_.surface(), render_target_.image_format(), extent), extent
     );
 
