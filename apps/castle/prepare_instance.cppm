@@ -122,35 +122,20 @@ constexpr vk::Extent2D as_extent(size sz) noexcept {
 class mesh {
 public:
   mesh(
-      const vlk::vma_allocator& alloc, vk::Queue transfer_queue, vk::CommandBuffer copy_cmd,
+      vk::CommandBuffer copy_cmd, vlk::resource_uploader& uploader,
       vlk::mesh_data_view<scene::vertex, uint16_t> data
   )
-      : vbo_{load_buffer(
-            alloc, transfer_queue, copy_cmd, vk::BufferUsageFlagBits::eVertexBuffer,
-            std::as_bytes(data.vertices)
+      : vbo_{uploader.create_buffer(
+            copy_cmd, vk::BufferUsageFlagBits::eVertexBuffer, std::as_bytes(data.vertices)
         )},
-        ibo_{load_buffer(
-            alloc, transfer_queue, copy_cmd, vk::BufferUsageFlagBits::eIndexBuffer,
-            std::as_bytes(data.indices)
+        ibo_{uploader.create_buffer(
+            copy_cmd, vk::BufferUsageFlagBits::eIndexBuffer, std::as_bytes(data.indices)
         )},
         count_{data.indices.size()} {}
 
   vk::Buffer get_vbo() const noexcept { return vbo_.resource(); }
   vk::Buffer get_ibo() const noexcept { return ibo_.resource(); }
   size_t size() const noexcept { return count_; }
-
-private:
-  static vlk::allocated_resource<vk::Buffer> load_buffer(
-      const vlk::vma_allocator& alloc, vk::Queue transfer_queue, vk::CommandBuffer cmd,
-      vk::BufferUsageFlagBits usage, std::span<const std::byte> data
-  ) {
-    auto staging = alloc.allocate_staging_buffer(data.size());
-    std::ranges::copy(data, staging.mapping().data());
-    auto res = alloc.allocate_buffer(vk::BufferUsageFlagBits::eTransferDst | usage, data.size());
-    staging.flush();
-    vlk::copy(transfer_queue, cmd, staging.resource(), res.resource(), data.size());
-    return res;
-  }
 
 private:
   vlk::allocated_resource<vk::Buffer> vbo_;
@@ -313,7 +298,7 @@ public:
                 .fragment = {_binary_triangle_frag_spv_start, _binary_triangle_frag_spv_end}
             }
         },
-        mesh_{gpu_.allocator(), cmd_buffs_.queue(), cmd_buffs_.front(), scene::make_paper()},
+        mesh_{cmd_buffs_.front(), resource_uploader_, scene::make_paper()},
         image_available_{gpu_.dev(), vk::SemaphoreCreateInfo{}},
         frame_done_{gpu_.dev(), vk::FenceCreateInfo{}.setFlags(vk::FenceCreateFlagBits::eSignaled)} {
     uniforms_.world->camera = scene::setup_camera(render_target_.extent());
