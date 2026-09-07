@@ -269,7 +269,7 @@ public:
   render_environment(vlk::gpu gpu, vk::raii::SurfaceKHR surf, vk::SwapchainCreateInfoKHR swapchain_info)
       : gpu_{std::move(gpu)},
         uniform_pools_{
-            gpu_.dev(), gpu_.memory_properties(), gpu_.limits(),
+            gpu_.allocator(),
             vlk::descriptor_pool_builder{}
                 .add_binding<
                     vlk::graphics_uniform<scene::world_transformations>,

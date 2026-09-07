@@ -74,6 +74,7 @@ public:
     return {reinterpret_cast<std::byte*>(info.pMappedData), info.size};
   }
 
+  void flush(size_t offset, size_t size) const;
   void flush();
 };
 
@@ -87,6 +88,7 @@ public:
   static owned create(vk::Instance inst, vk::PhysicalDevice phy_dev, vk::Device dev);
 
   staging_buf allocate_staging_buffer(size_t size) const;
+  staging_buf allocate_uniform_buffer(size_t size) const;
   allocated_resource<vk::Buffer> allocate_buffer(vk::BufferUsageFlags usage, size_t count) const;
   allocated_resource<vk::Image> allocate_image(vk::Format fmt, vk::Extent2D sz) const;
 
@@ -150,6 +152,14 @@ auto make_vma_allocator(vk::Instance inst, vk::PhysicalDevice phy_dev, vk::Devic
 
 } // namespace
 
+void staging_buf::flush(size_t offset, size_t size) const {
+  const auto ec = make_error_code(
+      static_cast<vk::Result>(vmaFlushAllocation(allocator(), allocation(), offset, size))
+  );
+  if (ec)
+    throw std::system_error{ec, "vmaFlushAllocation"};
+}
+
 void staging_buf::flush() {
   const auto ec = make_error_code(
       static_cast<vk::Result>(vmaFlushAllocation(allocator(), allocation(), 0, VK_WHOLE_SIZE))
@@ -169,6 +179,26 @@ staging_buf vma_allocator::allocate_staging_buffer(size_t size) const {
 
   const VkBufferCreateInfo buf_inf =
       vk::BufferCreateInfo{}.setSize(size).setUsage(vk::BufferUsageFlagBits::eTransferSrc);
+
+  VkBuffer buf;
+  VmaAllocation mem;
+
+  const auto ec = make_error_code(
+      static_cast<vk::Result>(vmaCreateBuffer(alloc_, &buf_inf, &alloc_info, &buf, &mem, nullptr))
+  );
+  if (ec)
+    throw std::system_error{ec, "vmaCreateBuffer"};
+
+  return {alloc_, buf, mem};
+}
+
+staging_buf vma_allocator::allocate_uniform_buffer(size_t size) const {
+  VmaAllocationCreateInfo alloc_info{};
+  alloc_info.usage = VMA_MEMORY_USAGE_AUTO;
+  alloc_info.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+
+  const VkBufferCreateInfo buf_inf =
+      vk::BufferCreateInfo{}.setSize(size).setUsage(vk::BufferUsageFlagBits::eUniformBuffer);
 
   VkBuffer buf;
   VmaAllocation mem;

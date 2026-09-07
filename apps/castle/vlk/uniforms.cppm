@@ -1,23 +1,24 @@
 module;
 
+#include <algorithm>
+
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_raii.hpp>
 
 #include <libs/memtricks/arity.hpp>
 #include <libs/memtricks/monotonic_arena.hpp>
 #include <libs/memtricks/object_bytes.hpp>
-#include <libs/memtricks/region.hpp>
 
 export module vlk:uniforms;
 
-import :buf;
+import :vma;
 
 export namespace vlk {
 
 namespace ubo {
 
 template <typename T>
-using unique_ptr = monotonic_arena<mapped_memory>::unique_ptr<T>;
+using unique_ptr = monotonic_arena<std::span<std::byte>>::unique_ptr<T>;
 }
 
 struct combined_image_sampler {
@@ -231,11 +232,10 @@ vk::raii::DescriptorSetLayout binding_layout(const vk::raii::Device& dev) {
 
 class ubo_builder {
 public:
-  ubo_builder(monotonic_arena<mapped_memory>& arena, vk::PhysicalDeviceLimits limits) noexcept
-      : arena_{&arena}, min_align_{limits.minUniformBufferOffsetAlignment} {}
+  ubo_builder(monotonic_arena<std::span<std::byte>>& arena, vk::Buffer buf, size_t min_align) noexcept
+      : arena_{&arena}, base_{arena.mem_source().data()}, buf_{buf}, min_align_{min_align} {}
 
-  ubo_builder(std::span<const std::byte> allocated_ubo) noexcept
-      : arena_{}, min_align_{0}, ubo_mem_{allocated_ubo} {}
+  ubo_builder(std::byte* base, vk::Buffer buf) noexcept : arena_{}, base_{base}, buf_{buf} {}
 
   template <uniform_type U, typename... A>
     requires(!is_image_descriptor_type(U::descriptor_type)) &&
@@ -252,8 +252,13 @@ public:
     requires(!is_image_descriptor_type(U::descriptor_type))
   void bind(uint32_t binding, const typename U::value_type& val) {
     const auto obj_mem = object_bytes(val);
-    ubo_mem_ = std::span(ubo_mem_.data() ? ubo_mem_.data() : obj_mem.data(), obj_mem.data() + obj_mem.size());
-    const auto region = subspan_region(ubo_mem_, obj_mem);
+    if (used_.empty())
+      used_ = obj_mem;
+    else {
+      const auto begin = std::min(used_.data(), obj_mem.data());
+      const auto end = std::max(used_.data() + used_.size(), obj_mem.data() + obj_mem.size());
+      used_ = std::span{begin, end};
+    }
 
     write_desc_set_.push_back(
         vk::WriteDescriptorSet{}
@@ -264,7 +269,9 @@ public:
             // place responsible to set proper pointer
             .setPBufferInfo(reinterpret_cast<vk::DescriptorBufferInfo*>(desc_buf_info_.size()))
     );
-    desc_buf_info_.push_back(vk::DescriptorBufferInfo{}.setOffset(region.offset).setRange(region.len));
+    desc_buf_info_.push_back(
+        vk::DescriptorBufferInfo{}.setBuffer(buf_).setOffset(obj_mem.data() - base_).setRange(obj_mem.size())
+    );
   }
 
   template <uniform_type U>
@@ -285,10 +292,7 @@ public:
       U::make_descriptor_info(val, std::back_inserter(desc_img_info_));
   }
 
-  void update(vk::Device dev, vk::Buffer buf, vk::DescriptorSet set) {
-    for (auto& inf : desc_buf_info_)
-      inf.buffer = buf;
-
+  void update(vk::Device dev, vk::DescriptorSet set) {
     for (auto& wrt : write_desc_set_) {
       wrt.dstSet = set;
       if (is_image_descriptor_type(wrt.descriptorType)) {
@@ -304,21 +308,17 @@ public:
     write_desc_set_.clear();
   }
 
-  std::tuple<vk::raii::Buffer, std::span<const std::byte>>
-  build(const vk::raii::Device& dev, vk::DescriptorSet set) {
-    vk::raii::Buffer res = nullptr;
-    if (!ubo_mem_.empty()) {
-      res = arena_->mem_source().bind_buffer(dev, vk::BufferUsageFlagBits::eUniformBuffer, ubo_mem_);
-    }
-    update(*dev, *res, set);
-
-    return std::tuple{std::move(res), std::exchange(ubo_mem_, {})};
+  std::span<const std::byte> build(vk::Device dev, vk::DescriptorSet set) {
+    update(dev, set);
+    return std::exchange(used_, {});
   }
 
 private:
-  monotonic_arena<mapped_memory>* arena_;
-  size_t min_align_;
-  std::span<const std::byte> ubo_mem_{};
+  monotonic_arena<std::span<std::byte>>* arena_;
+  std::byte* base_;
+  vk::Buffer buf_;
+  size_t min_align_ = 0;
+  std::span<const std::byte> used_{};
   std::vector<vk::DescriptorBufferInfo> desc_buf_info_;
   std::vector<vk::DescriptorImageInfo> desc_img_info_;
   std::vector<vk::WriteDescriptorSet> write_desc_set_;
@@ -329,20 +329,20 @@ class pipeline_bindings {
 public:
   template <typename C>
   pipeline_bindings(
-      const vk::raii::Device& dev, vk::DescriptorPool desc_pool, monotonic_arena<mapped_memory>& ubo_arena,
-      const vk::PhysicalDeviceLimits& limits, std::span<C, N> val
+      const vk::raii::Device& dev, vk::DescriptorPool desc_pool,
+      monotonic_arena<std::span<std::byte>>& ubo_arena, vk::Buffer ubo_buf, size_t min_align, std::span<C, N> val
   )
-      : bindings_layout_{binding_layout<U...>(dev)} {
+      : bindings_layout_{binding_layout<U...>(dev)}, arena_base_{ubo_arena.mem_source().data()}, buf_{ubo_buf} {
     std::array<vk::DescriptorSetLayout, N> layouts;
     layouts.fill(layout());
     auto alloc_inf = vk::DescriptorSetAllocateInfo{}.setDescriptorPool(desc_pool).setSetLayouts(layouts);
     if (const auto ec = make_error_code((*dev).allocateDescriptorSets(&alloc_inf, desc_set_.data())))
       throw std::system_error{ec, "vkAllocateDescriptorSets"};
 
-    ubo_builder bldr{ubo_arena, limits};
+    ubo_builder bldr{ubo_arena, ubo_buf, min_align};
     for (auto [i, v] : val | std::views::enumerate) {
       v.bind(bldr);
-      std::tie(buf_[i], flush_region_[i]) = bldr.build(dev, desc_set_[i]);
+      flush_region_[i] = bldr.build(*dev, desc_set_[i]);
     }
   }
 
@@ -358,43 +358,37 @@ public:
 
   template <typename C>
   void update(size_t idx, vk::Device dev, C& obj) {
-    ubo_builder bldr{flush_region_[idx]};
+    ubo_builder bldr{arena_base_, buf_};
     obj.rebind(bldr);
-    bldr.update(dev, buf_[idx], desc_set_[idx]);
-  }
-
-private:
-  template <size_t... Is>
-  constexpr static std::array<vk::raii::Buffer, sizeof...(Is)>
-  default_construct_bufs_array(std::index_sequence<Is...>) noexcept {
-    return {vk::raii::Buffer{(static_cast<void>(Is), nullptr)}...};
+    bldr.update(dev, desc_set_[idx]);
   }
 
 private:
   vk::raii::DescriptorSetLayout bindings_layout_;
+  std::byte* arena_base_ = nullptr;
+  vk::Buffer buf_ = nullptr;
   std::array<vk::DescriptorSet, N> desc_set_;
-  std::array<vk::raii::Buffer, N> buf_ = default_construct_bufs_array(std::make_index_sequence<N>{});
   std::array<std::span<const std::byte>, N> flush_region_;
 };
 
 class uniform_pools {
 public:
-  uniform_pools(
-      const vk::raii::Device& dev, const vk::PhysicalDeviceMemoryProperties& props,
-      const vk::PhysicalDeviceLimits& limits, vk::raii::DescriptorPool desc_pool, size_t ubo_capacity
-  )
-      : desc_pool_{std::move(desc_pool)},
-        arena_{
-            mapped_memory::allocate(dev, props, limits, vk::BufferUsageFlagBits::eUniformBuffer, ubo_capacity)
-        } {}
+  uniform_pools(vma_allocator alloc, vk::raii::DescriptorPool desc_pool, size_t ubo_capacity)
+      : desc_pool_{std::move(desc_pool)}, ubo_buf_{alloc.allocate_uniform_buffer(ubo_capacity)},
+        arena_{ubo_buf_.mapping()} {}
 
-  void flush(std::span<const std::byte> flush_region) const { arena_.mem_source().flush(flush_region); }
+  void flush(std::span<const std::byte> flush_region) const {
+    if (flush_region.empty())
+      return;
+    const auto offset = static_cast<size_t>(flush_region.data() - arena_.mem_source().data());
+    ubo_buf_.flush(offset, flush_region.size());
+  }
 
   template <typename C, size_t N, uniform_type... U>
   pipeline_bindings<N, U...> make_pipeline_bindings(
       const vk::raii::Device& dev, const vk::PhysicalDeviceLimits& limits, std::span<C, N> val
   ) {
-    return {dev, desc_pool_, arena_, limits, val};
+    return {dev, desc_pool_, arena_, ubo_buf_.resource(), limits.minUniformBufferOffsetAlignment, val};
   }
 
   void clear() noexcept {
@@ -404,7 +398,8 @@ public:
 
 private:
   vk::raii::DescriptorPool desc_pool_;
-  monotonic_arena<mapped_memory> arena_;
+  staging_buf ubo_buf_;
+  monotonic_arena<std::span<std::byte>> arena_;
 };
 
 } // namespace vlk
