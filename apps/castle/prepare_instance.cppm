@@ -64,7 +64,7 @@ vk::raii::Instance create_instance() {
                       .setApplicationVersion(VK_MAKE_VERSION(1, 0, 0))
                       .setPEngineName("no_engine")
                       .setEngineVersion(VK_MAKE_VERSION(1, 0, 0))
-                      .setApiVersion(VK_API_VERSION_1_2);
+                      .setApiVersion(VK_API_VERSION_1_3);
   auto inst_create_info =
       vk::InstanceCreateInfo{}.setPApplicationInfo(&app_info).setPEnabledExtensionNames(required_extensions);
 

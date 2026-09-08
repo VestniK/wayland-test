@@ -78,9 +78,8 @@ export gpu select_suitable_device(vk::raii::Instance inst, vk::SurfaceKHR surf, 
 
 namespace {
 
-constexpr auto required_device_extensions = make_sorted_array<const char*>(
-    std::less<std::string_view>{}, VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_MAINTENANCE_4_EXTENSION_NAME
-);
+constexpr auto required_device_extensions =
+    make_sorted_array<const char*>(std::less<std::string_view>{}, VK_KHR_SWAPCHAIN_EXTENSION_NAME);
 
 vk::raii::Device create_logical_device(const vk::raii::PhysicalDevice& dev, device_queue_families families) {
   const float queue_prio = 1.0f;
@@ -89,7 +88,9 @@ vk::raii::Device create_logical_device(const vk::raii::PhysicalDevice& dev, devi
       vk::DeviceQueueCreateInfo{}.setQueueFamilyIndex(families.presentation()).setQueuePriorities(queue_prio),
   };
 
-  auto dev_addr_features = vk::PhysicalDeviceBufferDeviceAddressFeatures{}.setBufferDeviceAddress(true);
+  auto vulkan13_features = vk::PhysicalDeviceVulkan13Features{}.setDynamicRendering(true);
+  auto dev_addr_features =
+      vk::PhysicalDeviceBufferDeviceAddressFeatures{}.setBufferDeviceAddress(true).setPNext(&vulkan13_features);
   auto dev_features = vk::PhysicalDeviceFeatures2{}
                           .setFeatures(vk::PhysicalDeviceFeatures{}.setSamplerAnisotropy(true))
                           .setPNext(&dev_addr_features);
@@ -127,9 +128,15 @@ bool has_required_extensions(vk::PhysicalDevice dev) {
 }
 
 bool check_device(vk::PhysicalDevice dev) {
-  if (dev.getProperties().apiVersion < VK_API_VERSION_1_2)
+  if (dev.getProperties().apiVersion < VK_API_VERSION_1_3)
     return false;
   if (!dev.getFeatures().samplerAnisotropy)
+    return false;
+
+  vk::PhysicalDeviceVulkan13Features vulkan13_features;
+  auto dev_features = vk::PhysicalDeviceFeatures2{}.setPNext(&vulkan13_features);
+  dev.getFeatures2(&dev_features);
+  if (!vulkan13_features.dynamicRendering)
     return false;
 
   return has_required_extensions(dev);
