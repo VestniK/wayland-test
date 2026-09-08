@@ -292,7 +292,8 @@ public:
             gpu_.dev(), gpu_.limits(), std::span<uniform_objects, 1>{&uniforms_, 1}
         )},
         pipelines_{
-            gpu_.dev(), *render_pass_, gpu_.find_max_usable_samples(), descriptor_bindings_.layout(),
+            gpu_.dev(), render_target_.image_format(), gpu_.find_max_usable_samples(),
+            descriptor_bindings_.layout(),
             vlk::shaders<scene::vertex>{
                 .vertex = {_binary_triangle_vert_spv_start, _binary_triangle_vert_spv_end},
                 .fragment = {_binary_triangle_frag_spv_start, _binary_triangle_frag_spv_end}

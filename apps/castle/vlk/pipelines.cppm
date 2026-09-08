@@ -35,7 +35,7 @@ protected:
       : layout_{dev, vk::PipelineLayoutCreateInfo{}.setSetLayouts(descriptors_layout)} {}
 
   vk::raii::Pipeline make_pipeline(
-      const vk::raii::Device& dev, vk::RenderPass render_pass, vk::SampleCountFlagBits samples,
+      const vk::raii::Device& dev, vk::Format color_format, vk::SampleCountFlagBits samples,
       shader_sources shaders, const vk::VertexInputBindingDescription& vertex_binding,
       std::span<const vk::VertexInputAttributeDescription> vertex_attrs
   );
@@ -51,12 +51,12 @@ public:
 
   template <vertex_attributes... Vs>
   pipelines_storage(
-      const vk::raii::Device& dev, vk::RenderPass render_pass, vk::SampleCountFlagBits samples,
+      const vk::raii::Device& dev, vk::Format color_format, vk::SampleCountFlagBits samples,
       const vk::DescriptorSetLayout& descriptors_layout, shaders<Vs>... shaders
   )
       : pipelines_storage_base{dev, descriptors_layout},
         pipelines_{{make_pipeline(
-            dev, render_pass, samples, shaders.sources(), Vs::binding_description(),
+            dev, color_format, samples, shaders.sources(), Vs::binding_description(),
             Vs::attribute_description()
         )...}} {
     static_assert(sizeof...(Vs) == N);
@@ -86,7 +86,7 @@ vk::raii::ShaderModule load_shader(const vk::raii::Device& dev, std::span<const 
 } // namespace
 
 vk::raii::Pipeline pipelines_storage_base::make_pipeline(
-    const vk::raii::Device& dev, vk::RenderPass render_pass, vk::SampleCountFlagBits samples,
+    const vk::raii::Device& dev, vk::Format color_format, vk::SampleCountFlagBits samples,
     shader_sources shaders, const vk::VertexInputBindingDescription& vertex_binding,
     std::span<const vk::VertexInputAttributeDescription> vertex_attrs
 ) {
@@ -134,6 +134,9 @@ vk::raii::Pipeline pipelines_storage_base::make_pipeline(
   auto color_blending =
       vk::PipelineColorBlendStateCreateInfo{}.setLogicOp(vk::LogicOp::eCopy).setAttachments(blend_attachment);
 
+  std::array<vk::Format, 1> color_formats{color_format};
+  auto rendering_info = vk::PipelineRenderingCreateInfo{}.setColorAttachmentFormats(color_formats);
+
   return vk::raii::Pipeline{
       dev, nullptr,
       vk::GraphicsPipelineCreateInfo{}
@@ -146,7 +149,7 @@ vk::raii::Pipeline pipelines_storage_base::make_pipeline(
           .setPColorBlendState(&color_blending)
           .setPDynamicState(&dyn_state_info)
           .setLayout(*layout_)
-          .setRenderPass(render_pass)
+          .setPNext(&rendering_info)
           .setBasePipelineIndex(-1)
   };
 }
