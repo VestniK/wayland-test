@@ -19,8 +19,12 @@ public:
   class available_framebuffer {
   public:
     available_framebuffer() noexcept = default;
-    available_framebuffer(vk::Framebuffer fb, vk::Semaphore done_sem, uint32_t idx) noexcept
-        : fb_{std::move(fb)}, done_sem_{done_sem}, idx_{idx} {}
+    available_framebuffer(
+        vk::ImageView msaa_view, vk::ImageView swapchain_view, vk::Image msaa_image, vk::Image swapchain_image,
+        vk::Semaphore done_sem, uint32_t idx
+    ) noexcept
+        : msaa_view_{msaa_view}, swapchain_view_{swapchain_view}, msaa_image_{msaa_image},
+          swapchain_image_{swapchain_image}, done_sem_{done_sem}, idx_{idx} {}
 
     available_framebuffer(const available_framebuffer&) = delete;
     available_framebuffer& operator=(const available_framebuffer&) = delete;
@@ -30,7 +34,10 @@ public:
 
     ~available_framebuffer() noexcept = default;
 
-    const vk::Framebuffer& framebuffer() const noexcept { return fb_; }
+    vk::ImageView color_view() const noexcept { return msaa_view_; }
+    vk::ImageView swapchain_view() const noexcept { return swapchain_view_; }
+    vk::Image color_image() const noexcept { return msaa_image_; }
+    vk::Image swapchain_image() const noexcept { return swapchain_image_; }
     const vk::Semaphore& render_done_sem() const noexcept { return done_sem_; }
 
     void present(const vk::SwapchainKHR& swpchain, const vk::Queue& presentation_queue) const {
@@ -42,7 +49,10 @@ public:
     }
 
   private:
-    vk::Framebuffer fb_;
+    vk::ImageView msaa_view_;
+    vk::ImageView swapchain_view_;
+    vk::Image msaa_image_;
+    vk::Image swapchain_image_;
     vk::Semaphore done_sem_;
     uint32_t idx_;
   };
@@ -51,7 +61,7 @@ public:
   swapchain() noexcept;
   swapchain(
       const vk::raii::Device& device, vma_allocator alloc, const vk::SwapchainCreateInfoKHR& swapchain_info,
-      const vk::RenderPass& render_pass, vk::SampleCountFlagBits samples
+      vk::SampleCountFlagBits samples
   );
   ~swapchain() noexcept;
 
@@ -88,14 +98,14 @@ public:
   render_target(
       const vk::raii::Device& dev, vma_allocator alloc, vk::raii::Queue presentation_queue,
       vk::raii::SurfaceKHR surf, const vk::SwapchainCreateInfoKHR& swapchain_info,
-      const vk::RenderPass& render_pass, vk::SampleCountFlagBits samples
+      vk::SampleCountFlagBits samples
   )
       : presentation_queue_{std::move(presentation_queue)}, surf_{std::move(surf)},
-        swapchain_{dev, alloc, swapchain_info, render_pass, samples} {}
+        swapchain_{dev, alloc, swapchain_info, samples} {}
 
   void resize(
-      const vk::raii::Device& dev, vma_allocator alloc, vk::RenderPass render_pass,
-      vk::SampleCountFlagBits samples, const vk::SwapchainCreateInfoKHR& swapchain_info, vk::Extent2D sz
+      const vk::raii::Device& dev, vma_allocator alloc, vk::SampleCountFlagBits samples,
+      const vk::SwapchainCreateInfoKHR& swapchain_info, vk::Extent2D sz
   );
 
   vk::SurfaceKHR surface() const noexcept { return *surf_; }
@@ -110,7 +120,10 @@ public:
     frame(const render_target* parent, vk::Semaphore ready_to_present)
         : parent_{parent}, fb_{parent->swapchain_.acqure_framebuffer(ready_to_present)} {}
 
-    vk::Framebuffer buffer() const { return fb_.framebuffer(); }
+    vk::ImageView color_view() const { return fb_.color_view(); }
+    vk::ImageView swapchain_view() const { return fb_.swapchain_view(); }
+    vk::Image color_image() const { return fb_.color_image(); }
+    vk::Image swapchain_image() const { return fb_.swapchain_image(); }
     vk::Semaphore render_done_sem() { return fb_.render_done_sem(); }
 
     void present() && { parent_->swapchain_.present(std::move(fb_), *parent_->presentation_queue_); }
@@ -132,30 +145,12 @@ private:
 
 namespace vlk {
 
-namespace {
-
-vk::raii::Framebuffer make_fb_helper(
-    const vk::raii::Device& dev, vk::RenderPass pass, vk::Extent2D sz,
-    std::array<vk::ImageView, 2> attachements
-) {
-  return vk::raii::Framebuffer{
-      dev, vk::FramebufferCreateInfo{}
-               .setRenderPass(pass)
-               .setAttachments(attachements)
-               .setWidth(sz.width)
-               .setHeight(sz.height)
-               .setLayers(1)
-  };
-}
-
-} // namespace
-
 class swapchain::frame {
 public:
   constexpr frame() noexcept = default;
 
   frame(
-      const vk::raii::Device& dev, vk::RenderPass render_pass, vk::ImageView multisampling_img,
+      const vk::raii::Device& dev, vk::ImageView multisampling_view, vk::Image multisampling_image,
       vk::Image image, vk::Extent2D extent, vk::Format fmt
   )
       : view_{
@@ -170,27 +165,31 @@ public:
                              .setLayerCount(1)
                      )
         },
-        framebuf_{make_fb_helper(dev, render_pass, extent, {multisampling_img, *view_})},
+        image_{image}, msaa_view_{multisampling_view}, msaa_image_{multisampling_image},
         render_finished_{dev, vk::SemaphoreCreateInfo{}} {}
 
   static std::vector<frame> from_images(
-      const vk::raii::Device& dev, vk::RenderPass render_pass, vk::ImageView multisampling_img,
+      const vk::raii::Device& dev, vk::ImageView multisampling_view, vk::Image multisampling_image,
       std::span<const vk::Image> images, vk::Extent2D extent, vk::Format fmt
   ) {
     std::vector<frame> res;
     res.reserve(images.size());
     for (vk::Image img : images)
-      res.push_back({dev, render_pass, multisampling_img, img, extent, fmt});
+      res.push_back({dev, multisampling_view, multisampling_image, img, extent, fmt});
     return res;
   }
 
   vk::ImageView image_view() const noexcept { return *view_; }
-  vk::Framebuffer frameuffer() const noexcept { return *framebuf_; }
+  vk::Image image() const noexcept { return image_; }
+  vk::ImageView multisampling_view() const noexcept { return msaa_view_; }
+  vk::Image multisampling_image() const noexcept { return msaa_image_; }
   vk::Semaphore render_done_sem() const noexcept { return *render_finished_; }
 
 private:
   vk::raii::ImageView view_{nullptr};
-  vk::raii::Framebuffer framebuf_{nullptr};
+  vk::Image image_{};
+  vk::ImageView msaa_view_{};
+  vk::Image msaa_image_{};
   vk::raii::Semaphore render_finished_{nullptr};
 };
 
@@ -198,7 +197,7 @@ swapchain::swapchain() noexcept = default;
 
 swapchain::swapchain(
     const vk::raii::Device& device, vma_allocator alloc, const vk::SwapchainCreateInfoKHR& swapchain_info,
-    const vk::RenderPass& render_pass, vk::SampleCountFlagBits samples
+    vk::SampleCountFlagBits samples
 )
     : swapchain_{device, swapchain_info},
       multisampling_img_{
@@ -218,8 +217,8 @@ swapchain::swapchain(
           )
   );
   frames_ = frame::from_images(
-      device, render_pass, *multisampling_view_, swapchain_.getImages(), swapchain_info.imageExtent,
-      swapchain_info.imageFormat
+      device, *multisampling_view_, multisampling_img_.resource(), swapchain_.getImages(),
+      swapchain_info.imageExtent, swapchain_info.imageFormat
   );
 }
 
@@ -239,18 +238,16 @@ swapchain::available_framebuffer swapchain::acqure_framebuffer(const vk::Semapho
   if (ec)
     throw std::system_error(ec, "vkAcquireNextImageKHR");
   assert(idx < frames_.size());
-  return {frames_[idx].frameuffer(), frames_[idx].render_done_sem(), idx};
+  return {frames_[idx].multisampling_view(), frames_[idx].image_view(), frames_[idx].multisampling_image(),
+          frames_[idx].image(),             frames_[idx].render_done_sem(), idx};
 }
 
 void render_target::resize(
-    const vk::raii::Device& dev, vma_allocator alloc, vk::RenderPass render_pass,
-    vk::SampleCountFlagBits samples, const vk::SwapchainCreateInfoKHR& swapchain_info, vk::Extent2D sz
+    const vk::raii::Device& dev, vma_allocator alloc, vk::SampleCountFlagBits samples,
+    const vk::SwapchainCreateInfoKHR& swapchain_info, vk::Extent2D sz
 ) {
-  // render_pass is keept untoched but was created with old image format
-  // choosin new format might be not safe
-  assert(swapchain_info.imageFormat == swapchain_.image_format());
   swapchain_.clear();
-  swapchain_ = swapchain{dev, alloc, swapchain_info, render_pass, samples};
+  swapchain_ = swapchain{dev, alloc, swapchain_info, samples};
 }
 
 } // namespace vlk

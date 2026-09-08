@@ -83,38 +83,6 @@ vk::raii::Instance create_instance() {
   return inst;
 }
 
-vk::raii::RenderPass
-make_render_pass(const vk::raii::Device& dev, vk::Format img_fmt, vk::SampleCountFlagBits samples) {
-  using enum vk::SampleCountFlagBits;
-
-  std::array<vk::AttachmentDescription, 2> attachments{
-      vk::AttachmentDescription{}
-          .setFormat(img_fmt)
-          .setSamples(samples)
-          .setLoadOp(vk::AttachmentLoadOp::eClear)
-          .setStencilLoadOp(vk::AttachmentLoadOp::eDontCare)
-          .setStencilStoreOp(vk::AttachmentStoreOp::eDontCare)
-          .setFinalLayout(vk::ImageLayout::eColorAttachmentOptimal),
-      vk::AttachmentDescription{}
-          .setFormat(img_fmt)
-          .setLoadOp(vk::AttachmentLoadOp::eDontCare)
-          .setStoreOp(vk::AttachmentStoreOp::eDontCare)
-          .setStencilStoreOp(vk::AttachmentStoreOp::eDontCare)
-          .setFinalLayout(vk::ImageLayout::eColorAttachmentOptimal)
-          .setFinalLayout(vk::ImageLayout::ePresentSrcKHR),
-  };
-
-  std::array<vk::AttachmentReference, 2> refs{
-      vk::AttachmentReference{}.setAttachment(0).setLayout(vk::ImageLayout::eColorAttachmentOptimal),
-      vk::AttachmentReference{}.setAttachment(1).setLayout(vk::ImageLayout::eColorAttachmentOptimal)
-  };
-  const auto subpass = vk::SubpassDescription{}.setColorAttachments(refs[0]).setResolveAttachments(refs[1]);
-
-  return vk::raii::RenderPass{
-      dev, vk::RenderPassCreateInfo{}.setAttachments(attachments).setSubpasses(subpass)
-  };
-}
-
 constexpr vk::Extent2D as_extent(size sz) noexcept {
   return {static_cast<uint32_t>(sz.width), static_cast<uint32_t>(sz.height)};
 }
@@ -265,11 +233,8 @@ public:
                 .build(gpu_.dev(), 1),
             128 * 1024
         },
-        render_pass_{
-            make_render_pass(gpu_.dev(), swapchain_info.imageFormat, gpu_.find_max_usable_samples())
-        },
-        render_target_{gpu_.dev(),     gpu_.allocator(), gpu_.create_presentation_queue(), std::move(surf),
-                       swapchain_info, *render_pass_,    gpu_.find_max_usable_samples()},
+        render_target_{gpu_.dev(), gpu_.allocator(), gpu_.create_presentation_queue(), std::move(surf),
+                       swapchain_info, gpu_.find_max_usable_samples()},
         cmd_buffs_{gpu_.create_cmd_buffs<1>()},
         resource_uploader_{gpu_.dev(), gpu_.allocator(), cmd_buffs_.queue()},
         uniforms_{
@@ -325,7 +290,7 @@ public:
     const auto extent = as_extent(sz);
 
     render_target_.resize(
-        gpu_.dev(), gpu_.allocator(), *render_pass_, gpu_.find_max_usable_samples(),
+        gpu_.dev(), gpu_.allocator(), gpu_.find_max_usable_samples(),
         gpu_.make_swapchain_info(render_target_.surface(), render_target_.image_format(), extent), extent
     );
 
@@ -363,32 +328,72 @@ private:
         std::next(std::begin(uniforms_.transformations->models))
     );
 
-    submit_cmd_buf(record_cmd_buffer(cmd_buffs_.front(), frame.buffer()), frame.render_done_sem());
+    submit_cmd_buf(record_cmd_buffer(cmd_buffs_.front(), frame), frame.render_done_sem());
     return frame;
   }
 
-  vk::CommandBuffer record_cmd_buffer(vk::CommandBuffer cmd, const vk::Framebuffer& fb) const {
+  vk::CommandBuffer record_cmd_buffer(vk::CommandBuffer cmd, const vlk::render_target::frame& frame) const {
     cmd.reset();
 
     cmd.begin(vk::CommandBufferBeginInfo{});
-    cmd.beginRenderPass(
-        vk::RenderPassBeginInfo{}
-            .setRenderPass(*render_pass_)
-            .setFramebuffer(fb)
-            .setRenderArea(vk::Rect2D{{0, 0}, render_target_.extent()})
-            .setClearValues(clear_color),
-        vk::SubpassContents::eInline
+
+    const auto extent = render_target_.extent();
+
+    std::array<vk::ImageMemoryBarrier2, 2> pre_barriers{
+        vk::ImageMemoryBarrier2{}
+            .setOldLayout(vk::ImageLayout::eUndefined)
+            .setNewLayout(vk::ImageLayout::eColorAttachmentOptimal)
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eTopOfPipe)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setDstAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
+            .setImage(frame.color_image())
+            .setSubresourceRange(
+                vk::ImageSubresourceRange{}
+                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                    .setLevelCount(1)
+                    .setLayerCount(1)
+            ),
+        vk::ImageMemoryBarrier2{}
+            .setOldLayout(vk::ImageLayout::eUndefined)
+            .setNewLayout(vk::ImageLayout::eTransferDstOptimal)
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eTopOfPipe)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eTransfer)
+            .setDstAccessMask(vk::AccessFlagBits2::eTransferWrite)
+            .setImage(frame.swapchain_image())
+            .setSubresourceRange(
+                vk::ImageSubresourceRange{}
+                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                    .setLevelCount(1)
+                    .setLayerCount(1)
+            )
+    };
+    cmd.pipelineBarrier2(vk::DependencyInfo{}.setImageMemoryBarriers(pre_barriers));
+
+    const auto color_attachment =
+        vk::RenderingAttachmentInfo{}
+            .setImageView(frame.color_view())
+            .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
+            .setLoadOp(vk::AttachmentLoadOp::eClear)
+            .setStoreOp(vk::AttachmentStoreOp::eStore)
+            .setClearValue(clear_color);
+
+    cmd.beginRendering(
+        vk::RenderingInfo{}
+            .setRenderArea(vk::Rect2D{{0, 0}, extent})
+            .setLayerCount(1)
+            .setColorAttachments(color_attachment)
     );
+
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipelines_[0]);
 
     cmd.setViewport(
         0, {vk::Viewport{}
-                .setWidth(static_cast<float>(render_target_.extent().width))
-                .setHeight(static_cast<float>(render_target_.extent().height))
+                .setWidth(static_cast<float>(extent.width))
+                .setHeight(static_cast<float>(extent.height))
                 .setMinDepth(0)
                 .setMaxDepth(1)}
     );
-    cmd.setScissor(0, {vk::Rect2D{{0, 0}, render_target_.extent()}});
+    cmd.setScissor(0, {vk::Rect2D{{0, 0}, extent}});
 
     vk::DeviceSize offsets[] = {0};
     const auto vbo = mesh_.get_vbo();
@@ -397,7 +402,60 @@ private:
 
     descriptor_bindings_.use(0, cmd, pipelines_.layout());
     cmd.drawIndexed(static_cast<uint32_t>(mesh_.size()), 1, 0, 0, 0);
-    cmd.endRenderPass();
+    cmd.endRendering();
+
+    std::array<vk::ImageMemoryBarrier2, 1> resolve_src_barrier{
+        vk::ImageMemoryBarrier2{}
+            .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
+            .setNewLayout(vk::ImageLayout::eTransferSrcOptimal)
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eTransfer)
+            .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
+            .setDstAccessMask(vk::AccessFlagBits2::eTransferRead)
+            .setImage(frame.color_image())
+            .setSubresourceRange(
+                vk::ImageSubresourceRange{}
+                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                    .setLevelCount(1)
+                    .setLayerCount(1)
+            )
+    };
+    cmd.pipelineBarrier2(vk::DependencyInfo{}.setImageMemoryBarriers(resolve_src_barrier));
+
+    cmd.resolveImage(
+        frame.color_image(), vk::ImageLayout::eTransferSrcOptimal, frame.swapchain_image(),
+        vk::ImageLayout::eTransferDstOptimal,
+        vk::ImageResolve{}
+            .setSrcSubresource(
+                vk::ImageSubresourceLayers{}
+                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                    .setLayerCount(1)
+            )
+            .setDstSubresource(
+                vk::ImageSubresourceLayers{}
+                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                    .setLayerCount(1)
+            )
+            .setExtent(vk::Extent3D{extent.width, extent.height, 1})
+    );
+
+    std::array<vk::ImageMemoryBarrier2, 1> present_barrier{
+        vk::ImageMemoryBarrier2{}
+            .setOldLayout(vk::ImageLayout::eTransferDstOptimal)
+            .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eTransfer)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eBottomOfPipe)
+            .setSrcAccessMask(vk::AccessFlagBits2::eTransferWrite)
+            .setImage(frame.swapchain_image())
+            .setSubresourceRange(
+                vk::ImageSubresourceRange{}
+                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                    .setLevelCount(1)
+                    .setLayerCount(1)
+            )
+    };
+    cmd.pipelineBarrier2(vk::DependencyInfo{}.setImageMemoryBarriers(present_barrier));
+
     cmd.end();
     return cmd;
   }
@@ -421,7 +479,6 @@ private:
 
   vlk::uniform_pools uniform_pools_;
 
-  vk::raii::RenderPass render_pass_;
   vlk::render_target render_target_;
 
   vlk::command_buffers<1> cmd_buffs_;
