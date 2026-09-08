@@ -253,7 +253,7 @@ public:
             .setArrayLayers(1)
             .setSamples(samples)
             .setUsage(
-                vk::ImageUsageFlagBits::eTransientAttachment | vk::ImageUsageFlagBits::eColorAttachment
+                vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferSrc
             );
 
     VkImage img;

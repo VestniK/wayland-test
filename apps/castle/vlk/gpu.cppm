@@ -88,7 +88,9 @@ vk::raii::Device create_logical_device(const vk::raii::PhysicalDevice& dev, devi
       vk::DeviceQueueCreateInfo{}.setQueueFamilyIndex(families.presentation()).setQueuePriorities(queue_prio),
   };
 
-  auto vulkan13_features = vk::PhysicalDeviceVulkan13Features{}.setDynamicRendering(true);
+  auto vulkan13_features = vk::PhysicalDeviceVulkan13Features{}
+                              .setDynamicRendering(true)
+                              .setSynchronization2(true);
   auto dev_addr_features =
       vk::PhysicalDeviceBufferDeviceAddressFeatures{}.setBufferDeviceAddress(true).setPNext(&vulkan13_features);
   auto dev_features = vk::PhysicalDeviceFeatures2{}
@@ -175,7 +177,7 @@ make_swapchain_create_info(vk::PhysicalDevice dev, vk::SurfaceKHR surf, vk::Form
           }
       )
       .setImageArrayLayers(1)
-      .setImageUsage(vk::ImageUsageFlagBits::eColorAttachment)
+      .setImageUsage(vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferDst)
       .setPreTransform(capabilities.currentTransform)
       .setCompositeAlpha(vk::CompositeAlphaFlagBitsKHR::ePreMultiplied)
       .setPresentMode(vk::PresentModeKHR::eMailbox)

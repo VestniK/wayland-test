@@ -341,6 +341,8 @@ private:
 
     std::array<vk::ImageMemoryBarrier2, 2> pre_barriers{
         vk::ImageMemoryBarrier2{}
+            .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
+            .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setOldLayout(vk::ImageLayout::eUndefined)
             .setNewLayout(vk::ImageLayout::eColorAttachmentOptimal)
             .setSrcStageMask(vk::PipelineStageFlagBits2::eTopOfPipe)
@@ -354,6 +356,8 @@ private:
                     .setLayerCount(1)
             ),
         vk::ImageMemoryBarrier2{}
+            .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
+            .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setOldLayout(vk::ImageLayout::eUndefined)
             .setNewLayout(vk::ImageLayout::eTransferDstOptimal)
             .setSrcStageMask(vk::PipelineStageFlagBits2::eTopOfPipe)
@@ -406,6 +410,8 @@ private:
 
     std::array<vk::ImageMemoryBarrier2, 1> resolve_src_barrier{
         vk::ImageMemoryBarrier2{}
+            .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
+            .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
             .setNewLayout(vk::ImageLayout::eTransferSrcOptimal)
             .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
@@ -441,6 +447,8 @@ private:
 
     std::array<vk::ImageMemoryBarrier2, 1> present_barrier{
         vk::ImageMemoryBarrier2{}
+            .setSrcQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
+            .setDstQueueFamilyIndex(VK_QUEUE_FAMILY_IGNORED)
             .setOldLayout(vk::ImageLayout::eTransferDstOptimal)
             .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
             .setSrcStageMask(vk::PipelineStageFlagBits2::eTransfer)
@@ -463,7 +471,7 @@ private:
   void submit_cmd_buf(const vk::CommandBuffer& cmd, vk::Semaphore render_done) const {
     uniform_pools_.flush(descriptor_bindings_.flush_region(0));
 
-    const vk::PipelineStageFlags wait_stage = vk::PipelineStageFlagBits::eColorAttachmentOutput;
+    const vk::PipelineStageFlags wait_stage = vk::PipelineStageFlagBits::eAllCommands;
     cmd_buffs_.queue().submit(
         vk::SubmitInfo{}
             .setWaitSemaphores(*image_available_)
