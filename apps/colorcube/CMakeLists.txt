@@ -5,36 +5,49 @@ find_package(spdlog REQUIRED)
 find_package(asio REQUIRED)
 find_package(Tracy REQUIRED)
 
-cpp_unit(
-  NAME colorcube
-  STD cxx_std_26
-  LIBS
-    anime
-    asio::asio
-    spdlog::spdlog
-    wlwnd
-    xdg
-    geom
-    eglctx
-    cli
-    gles2
-    corort
-    memtricks
-    gamepad
-    gamepad-types
-    Tracy::TracyClient
-  TEST_LIBS
-    Catch2::Catch2
-    Catch2::Catch2WithMain
-  TEST_ARGS --order rand --rng-seed time
+add_executable(colorcube
+  main.cpp
+  draw_scene.cpp
+  draw_scene.hpp
+  listen_gamepad.cpp
+  listen_gamepad.hpp)
+target_sources(colorcube PRIVATE
+  FILE_SET CXX_MODULES
+  FILES
+    controller.cppm
+    mesh_data.cppm
+    renderer.cppm
+    shader_pipeline.cppm
 )
-target_shaders(colorcube.lib
+target_link_libraries(colorcube PRIVATE
+  anime
+  asio::asio
+  spdlog::spdlog
+  wlwnd
+  xdg
+  geom
+  eglctx
+  cli
+  gles2
+  corort
+  memtricks
+  gamepad
+  gamepad-types
+  Tracy::TracyClient
+)
+target_compile_features(colorcube PRIVATE cxx_std_26)
+target_include_directories(colorcube PRIVATE
+  ${PROJECT_SOURCE_DIR}
+  ${PROJECT_BINARY_DIR}
+)
+set_property(TARGET colorcube PROPERTY CXX_SCAN_FOR_MODULES On)
+
+target_shaders(colorcube
   INCLUDE_DIR shaders
   SOURCES
     shaders/basic_vert.glsl
     shaders/basic_frag.glsl
 )
-set_property(TARGET colorcube PROPERTY CXX_SCAN_FOR_MODULES On)
 
 target_sources(colorcube PRIVATE
   ${CMAKE_SOURCE_DIR}/conanfile.py

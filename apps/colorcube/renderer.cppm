@@ -1,13 +1,26 @@
-#include "renderer.hpp"
+module;
 
 #include <Tracy.hpp>
 
+#include <cassert>
+#include <chrono>
+#include <span>
+
+#include <glm/mat4x4.hpp>
+
+#include <libs/anime/anime.hpp>
+#include <libs/anime/clock.hpp>
+#include <libs/geom/geom.hpp>
 #include <libs/geom/hexagon_tiles.hpp>
 #include <libs/gles2/textures.hpp>
 
-#include <apps/colorcube/controller.hpp>
-#include <apps/colorcube/mesh_data.hpp>
 #include <apps/colorcube/shaders.hpp>
+
+export module colorcube.renderer;
+
+import colorcube.controller;
+import colorcube.mesh_data;
+import colorcube.shader_pipeline;
 
 using namespace std::literals;
 
@@ -76,6 +89,28 @@ glm::mat4 animate_cube_pos(glm::vec2 planar_pos, frames_clock::time_point ts) no
 }
 
 } // namespace
+
+export class scene_renderer {
+  using clock = frames_clock;
+
+public:
+  scene_renderer(const scene::controller& controller);
+
+  void resize(size sz);
+  void draw(clock::time_point ts);
+
+private:
+  shader_pipeline pipeline_;
+  const scene::controller& controller_;
+
+  mesh cube_;
+  mesh landscape_;
+  glm::mat4 camera_;
+
+  linear_animation landscape_color_;
+  linear_animation cube_color_;
+  clamped_integrator cube_pos_integrator_{{.min = {-0.5, -1.}, .max = {7.5, 7.}}, {}, {}};
+};
 
 scene_renderer::scene_renderer(const scene::controller& contr)
     : controller_{contr}, cube_{cube_vertices, cube_idxs} {

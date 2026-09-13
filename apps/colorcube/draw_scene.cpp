@@ -8,11 +8,12 @@
 #include <libs/img/load.hpp>
 #include <libs/xdg/xdg.hpp>
 
-#include <apps/colorcube/renderer.hpp>
-
 #include <libs/wlwnd/animation_window.hpp>
 #include <libs/wlwnd/event_loop.hpp>
 #include <libs/wlwnd/gui_shell.hpp>
+
+import colorcube.controller;
+import colorcube.renderer;
 
 asio::awaitable<void> draw_scene(
     co::io_executor io_exec, co::pool_executor pool_exec, const scene::controller& controller,

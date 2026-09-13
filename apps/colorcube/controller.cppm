@@ -1,15 +1,48 @@
-#include "controller.hpp"
+module;
+
+#include <glm/vec2.hpp>
+
+#include <libs/anime/anime.hpp>
+#include <libs/gamepad/types/axis_state.hpp>
+#include <libs/gamepad/types/kyes.hpp>
+#include <libs/sync/channel.hpp>
+
+export module colorcube.controller;
 
 using namespace std::literals;
 
+export namespace scene {
+
+extern "C++" class controller {
+public:
+  controller();
+
+  void operator()(gamepad::key key, bool pressed);
+  void operator()(gamepad::axis axis, gamepad::axis2d_state state);
+  void operator()(gamepad::axis axis, gamepad::axis3d_state state);
+
+  const auto get_landscape_color_update() const noexcept { return landscape_color_.get_update(); }
+
+  const auto get_cube_color_update() const noexcept { return cube_color_.get_update(); }
+
+  glm::vec2 current_cube_vel() const noexcept { return cube_vel_.get_current(); }
+
+private:
+  value_update_channel<animate_to> landscape_color_;
+  value_update_channel<animate_to> cube_color_;
+  value_update_channel<glm::vec2> cube_vel_;
+};
+
+} // namespace scene
+
 namespace scene {
 
-controller::controller() {
+extern "C++" controller::controller() {
   cube_color_.update({.dest = {.9, 0.7, 0.7}, .duration = 0ms});
   landscape_color_.update({.dest = {1., 1., 0.4}, .duration = 0ms});
 }
 
-void controller::operator()(gamepad::key key, bool pressed) {
+extern "C++" void controller::operator()(gamepad::key key, bool pressed) {
   if (pressed)
     return;
   switch (key) {
@@ -52,7 +85,7 @@ void controller::operator()(gamepad::key key, bool pressed) {
   }
 }
 
-void controller::operator()(gamepad::axis axis, gamepad::axis2d_state state) {
+extern "C++" void controller::operator()(gamepad::axis axis, gamepad::axis2d_state state) {
   switch (axis) {
   case gamepad::axis::main:
     cube_vel_.update(glm::vec2{-state.x.value, state.y.value} / 8000.f);
@@ -64,7 +97,7 @@ void controller::operator()(gamepad::axis axis, gamepad::axis2d_state state) {
   }
 }
 
-void controller::operator()(gamepad::axis axis, gamepad::axis3d_state state) {
+extern "C++" void controller::operator()(gamepad::axis axis, gamepad::axis3d_state state) {
   switch (axis) {
   case gamepad::axis::main:
     cube_vel_.update(glm::vec2{-state.x.value, state.y.value} / 8000.f);
