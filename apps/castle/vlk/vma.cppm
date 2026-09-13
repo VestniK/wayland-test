@@ -54,6 +54,12 @@ auto make_vma_allocator(vk::Instance inst, vk::PhysicalDevice phy_dev, vk::Devic
           reinterpret_cast<PFN_vkGetPhysicalDeviceMemoryProperties2KHR>(
               inst.getProcAddr("vkGetPhysicalDeviceMemoryProperties2KHR")
           ),
+      .vkGetDeviceBufferMemoryRequirements = reinterpret_cast<PFN_vkGetDeviceBufferMemoryRequirements>(
+          inst.getProcAddr("vkGetDeviceBufferMemoryRequirements")
+      ),
+      .vkGetDeviceImageMemoryRequirements = reinterpret_cast<PFN_vkGetDeviceImageMemoryRequirements>(
+          inst.getProcAddr("vkGetDeviceImageMemoryRequirements")
+      ),
   };
   VmaAllocator alloc = nullptr;
   VmaAllocatorCreateInfo allocator_info = {};
@@ -252,9 +258,7 @@ public:
             .setMipLevels(1)
             .setArrayLayers(1)
             .setSamples(samples)
-            .setUsage(
-                vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferSrc
-            );
+            .setUsage(vk::ImageUsageFlagBits::eColorAttachment | vk::ImageUsageFlagBits::eTransferSrc);
 
     VkImage img;
     VmaAllocation mem;

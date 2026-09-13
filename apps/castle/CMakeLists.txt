@@ -5,6 +5,7 @@ find_package(VulkanHeaders REQUIRED COMPONENTS Headers)
 
 add_executable(castle
   draw_scene.cpp
+  draw_scene.hpp
   main.cpp
   vulkan_dispatcher.cpp)
 target_sources(castle PRIVATE
