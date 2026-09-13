@@ -4,7 +4,6 @@
 
 #include <asio/co_spawn.hpp>
 
-#include <libs/eglctx/gles_context.hpp>
 #include <libs/img/load.hpp>
 #include <libs/xdg/xdg.hpp>
 
@@ -14,6 +13,7 @@
 
 import colorcube.controller;
 import colorcube.renderer;
+import eglctx;
 
 asio::awaitable<void> draw_scene(
     co::io_executor io_exec, co::pool_executor pool_exec, const scene::controller& controller,

@@ -30,3 +30,5 @@ target_wl_protocol(wlwnd
   URL https://raw.githubusercontent.com/COVESA/wayland-ivi-extension/2.3.2/protocol/ivi-application.xml
   SHA256 34affef72f270d9bac7f4f4ff9176be157940923dc7f0d7622fc66683bc116dd
 )
+
+set_property(TARGET wlwnd PROPERTY CXX_SCAN_FOR_MODULES On)

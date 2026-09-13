@@ -3,7 +3,6 @@
 #include <libs/sync/task_guard.hpp>
 
 #include <libs/anime/clock.hpp>
-#include <libs/eglctx/egl.hpp>
 
 #include <libs/wlwnd/animation_window.hpp>
 #include <libs/wlwnd/event_loop.hpp>
