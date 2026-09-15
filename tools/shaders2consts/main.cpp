@@ -2,17 +2,15 @@
 #include <format>
 #include <fstream>
 #include <iostream>
-#include <iterator>
 #include <map>
 #include <print>
+#include <ranges>
 #include <string_view>
 #include <system_error>
 #include <vector>
 
-#include "parse_include.hpp"
-#include "split_shaders.hpp"
-
 import cli;
+import shaders2consts;
 
 namespace fs = std::filesystem;
 using namespace std::literals;

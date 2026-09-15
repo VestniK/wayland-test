@@ -13,8 +13,7 @@
 #include <catch2/matchers/catch_matchers_quantifiers.hpp>
 #include <catch2/matchers/catch_matchers_range_equals.hpp>
 
-#include "split_shaders.hpp"
-
+import shaders2consts;
 import testmatchers;
 
 using Catch::Generators::from_range;

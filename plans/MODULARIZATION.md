@@ -1,6 +1,5 @@
 # Without coroutines
 
-* `tools/shader2consts`
 * `libs/memtricks` blocked by `libs/geom`
 * `libs/geom` blocked by `libs/wlwnd`
 * `libs/anime` blocked by `libs/wlwnd`
@@ -23,3 +22,4 @@
  * `libs/xdg`
  * `testing/matchers`
  * `testing/printers`
+* `tools/shader2consts`

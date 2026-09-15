@@ -1,6 +1,13 @@
+module;
+
+#include <expected>
+#include <filesystem>
 #include <string_view>
 
-#include "parse_include.hpp"
+export module shaders2consts:include;
+
+export enum class include_parse_error { non_include_line, missing_open_quot, missing_close_quot };
+export std::expected<std::filesystem::path, include_parse_error> parse_include(std::string_view ln);
 
 namespace {
 

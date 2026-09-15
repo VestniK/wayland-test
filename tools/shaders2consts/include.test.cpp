@@ -1,17 +1,14 @@
-#include <concepts>
-#include <expected>
+#include <filesystem>
 
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers.hpp>
 
-#include "parse_include.hpp"
-
+import shaders2consts;
 import testmatchers;
 import testprinters;
 
 using namespace std::literals;
-namespace fs = std::filesystem;
 
 CATCH_REGISTER_ENUM(
     include_parse_error, include_parse_error::non_include_line, include_parse_error::missing_open_quot,

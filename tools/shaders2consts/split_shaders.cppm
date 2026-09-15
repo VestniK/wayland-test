@@ -1,4 +1,4 @@
-#pragma once
+module;
 
 #include <concepts>
 #include <filesystem>
@@ -9,14 +9,16 @@
 #include <utility>
 #include <vector>
 
-#include <tools/shaders2consts/parse_include.hpp>
+export module shaders2consts:split_shaders;
 
-template <typename T>
+import :include;
+
+export template <typename T>
 concept resolver = requires(T& r, const std::filesystem::path& relative) {
   { r(relative) } -> std::derived_from<std::istream>;
 };
 
-class shader_pieces_builder {
+export class shader_pieces_builder {
 public:
   std::vector<std::string> finish() && { return std::move(pieces_); }
 
