@@ -4,14 +4,13 @@
 
 #include <asio/co_spawn.hpp>
 
-#include <libs/xdg/xdg.hpp>
-
 #include <libs/wlwnd/animation_window.hpp>
 #include <libs/wlwnd/event_loop.hpp>
 #include <libs/wlwnd/gui_shell.hpp>
 #include <libs/wlwnd/vsync_frames.hpp>
 
 import castle.prepare_instance;
+import xdg;
 
 static_assert(renderer<renderer_iface>);
 

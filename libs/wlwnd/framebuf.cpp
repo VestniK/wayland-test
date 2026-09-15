@@ -1,6 +1,6 @@
 #include "framebuf.hpp"
 
-#include <libs/xdg/xdg.hpp>
+import xdg;
 
 namespace wl {
 

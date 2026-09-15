@@ -1,12 +1,15 @@
-#include <cstdlib>
+module;
 
-#include <libs/xdg/xdg.hpp>
+#include <cstdlib>
+#include <filesystem>
+
+export module xdg;
 
 namespace fs = std::filesystem;
 
 namespace xdg {
 
-fs::path config_home() {
+export fs::path config_home() {
   const char* env = ::getenv("XDG_CONFIG_HOME");
   if (env && *env != 0)
     return env;
@@ -17,7 +20,7 @@ fs::path config_home() {
   return fs::path{env} / ".config";
 }
 
-fs::path find_config(fs::path relative) {
+export fs::path find_config(fs::path relative) {
   if (relative.is_absolute())
     return relative;
 
@@ -42,7 +45,7 @@ fs::path find_config(fs::path relative) {
 }
 
 // TODO: уменьшить копипасту
-fs::path cache_home() {
+export fs::path cache_home() {
   const char* env = ::getenv("XDG_CACHE_HOME");
   if (env && *env != 0)
     return env;
@@ -53,14 +56,14 @@ fs::path cache_home() {
   return fs::path{env} / ".cache";
 }
 
-fs::path find_cache(fs::path relative) {
+export fs::path find_cache(fs::path relative) {
   if (relative.is_absolute())
     return relative;
 
   return cache_home() / relative;
 }
 
-fs::path data_home() {
+export fs::path data_home() {
   const char* env = ::getenv("XDG_DATA_HOME");
   if (env && *env != 0)
     return env;
@@ -72,7 +75,7 @@ fs::path data_home() {
 }
 
 // TODO: уменьшить копипасту
-fs::path find_data(fs::path relative) {
+export fs::path find_data(fs::path relative) {
   if (relative.is_absolute())
     return relative;
 
@@ -96,7 +99,7 @@ fs::path find_data(fs::path relative) {
   return {};
 }
 
-std::filesystem::path runtime_dir() {
+export std::filesystem::path runtime_dir() {
   const char* env = ::getenv("XDG_RUNTIME_DIR");
   if (env && *env != 0)
     return env;

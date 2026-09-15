@@ -1,11 +1,7 @@
-find_package(Catch2 REQUIRED)
-
-cpp_unit(
-  NAME xdg
-  STD cxx_std_26
-  LIBS
-  TEST_LIBS
-    Catch2::Catch2
-    Catch2::Catch2WithMain
-  TEST_ARGS --order rand --rng-seed time
+add_library(xdg)
+target_compile_features(xdg PUBLIC cxx_std_26)
+target_sources(xdg PUBLIC
+  FILE_SET CXX_MODULES
+  FILES
+    xdg.cppm
 )
