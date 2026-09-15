@@ -11,7 +11,6 @@
 #include <thinsys/io/mmap.hpp>
 
 #include <libs/corort/executors.hpp>
-#include <libs/img/load.hpp>
 #include <libs/sfx/sfx.hpp>
 #include <libs/wlwnd/animation_window.hpp>
 #include <libs/wlwnd/event_loop.hpp>
@@ -20,6 +19,7 @@
 #include <libs/wlwnd/vsync_frames.hpp>
 
 import cli;
+import img;
 
 namespace {
 

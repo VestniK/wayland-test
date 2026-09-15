@@ -10,6 +10,7 @@ cpp_unit(
     Vulkan::Headers
     GPUOpen::VulkanMemoryAllocator
     spdlog::spdlog
+    img
     memtricks
   TEST_LIBS
     Catch2::Catch2

@@ -1,11 +1,13 @@
-#pragma once
+module;
 
 #include <cstddef>
 #include <utility>
 
 #include <libs/geom/geom.hpp>
 
-namespace img {
+export module img:pixel_fmt;
+
+export namespace img {
 
 enum class pixel_fmt : size_t { grayscale = 1, rgb = 3, rgba = 4 };
 

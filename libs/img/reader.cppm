@@ -1,11 +1,15 @@
-#pragma once
+module;
 
 #include <functional>
 #include <span>
 
-#include <libs/img/pixel_fmt.hpp>
+#include <libs/geom/geom.hpp>
 
-namespace img {
+export module img:reader;
+
+import :pixel_fmt;
+
+export namespace img {
 
 class reader {
 public:

@@ -1,13 +1,12 @@
 # Without coroutines
 
-* `libs/img`
 * `libs/sfx`
 * `testing/matchers`
 * `testing/printers`
 * `tools/shader2consts`
-* `libs/anime` blocked by `libs/wlwnd`
-* `libs/geom` blocked by `libs/img`, `libs/wlwnd`
 * `libs/memtricks` blocked by `libs/geom`
+* `libs/geom` blocked by `libs/wlwnd`
+* `libs/anime` blocked by `libs/wlwnd`
 * `libs/sync` blocked by `libs/gamepad`, `libs/wlwnd`
 
 # With coroutines
@@ -22,4 +21,5 @@
  * `libs/cli`
  * `libs/eglctx`
  * `libs/gles2`
+ * `libs/img`
  * `libs/xdg`

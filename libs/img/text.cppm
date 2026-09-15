@@ -1,12 +1,21 @@
-#include "text.hpp"
+module;
 
+#include <memory>
 #include <system_error>
+
+#include <thinsys/io/io.hpp>
 
 #include <freetype/freetype.h>
 #include <freetype/fterrors.h>
 #include <freetype/ftglyph.h>
 
 #include <iconv.h>
+
+#include <libs/geom/geom.hpp>
+
+export module img:text;
+
+import :reader;
 
 namespace {
 
@@ -36,7 +45,13 @@ std::u32string utf8_to_utf32(std::string_view text) {
 } // namespace
 
 namespace img::ft {
+
 namespace {
+struct : std::error_category {
+  const char* name() const noexcept override { return "freetype error"; }
+  std::string message(FT_Error ec) const override { return FT_Error_String(ec); }
+} category;
+} // namespace
 
 struct deleter {
   void operator()(FT_Library ptr) const noexcept { FT_Done_FreeType(ptr); }
@@ -45,11 +60,6 @@ struct deleter {
 
 using library = std::unique_ptr<FT_LibraryRec_, deleter>;
 using face = std::unique_ptr<FT_FaceRec_, deleter>;
-
-struct : std::error_category {
-  const char* name() const noexcept override { return "freetype error"; }
-  std::string message(FT_Error ec) const override { return FT_Error_String(ec); }
-} category;
 
 library init() {
   FT_Library lib;
@@ -121,13 +131,24 @@ private:
   FT_StreamRec_ stream_;
 };
 
-} // namespace
 } // namespace img::ft
 
 namespace img {
 
-class font::impl {
+export class font {
 public:
+  font() noexcept = default;
+
+  static font load(thinsys::io::file_descriptor& fd);
+
+  reader text_image_reader(std::string_view text);
+
+private:
+  struct impl;
+  std::unique_ptr<impl> stm_;
+};
+
+struct font::impl {
   impl(thinsys::io::file_descriptor& fd) : lib{ft::init()}, stream{fd}, font{stream.open_face(*lib)} {
     if (FT_Error ec = FT_Select_Charmap(font.get(), ft_encoding_unicode); ec != 0)
       throw std::system_error{ec, ft::category, "FT_Select_Charmap"};
@@ -142,8 +163,6 @@ public:
   ft::fd_stream stream;
   ft::face font;
 };
-
-font::~font() noexcept = default;
 
 font font::load(thinsys::io::file_descriptor& fd) {
   font res;

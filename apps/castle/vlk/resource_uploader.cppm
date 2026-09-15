@@ -1,11 +1,14 @@
 module;
 
 #include <limits>
+
 #include <vulkan/vulkan.hpp>
 
-#include <libs/img/reader.hpp>
+#include <libs/geom/geom.hpp>
 
 export module vlk:resource_uploader;
+
+import img;
 
 import :vma;
 

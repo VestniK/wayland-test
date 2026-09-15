@@ -4,8 +4,6 @@
 
 #include <asio/co_spawn.hpp>
 
-#include <libs/img/load.hpp>
-
 #include <libs/wlwnd/animation_window.hpp>
 #include <libs/wlwnd/event_loop.hpp>
 #include <libs/wlwnd/gui_shell.hpp>

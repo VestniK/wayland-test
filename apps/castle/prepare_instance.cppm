@@ -17,8 +17,6 @@ module;
 
 #include <libs/anime/clock.hpp>
 #include <libs/geom/geom.hpp>
-#include <libs/img/load.hpp>
-#include <libs/img/text.hpp>
 #include <libs/memtricks/member.hpp>
 #include <libs/memtricks/projections.hpp>
 #include <libs/sfx/sfx.hpp>
@@ -26,6 +24,7 @@ module;
 export module castle.prepare_instance;
 
 import castle.scene;
+import img;
 import vlk;
 
 export struct renderer_iface {
@@ -233,8 +232,8 @@ public:
                 .build(gpu_.dev(), 1),
             128 * 1024
         },
-        render_target_{gpu_.dev(), gpu_.allocator(), gpu_.create_presentation_queue(), std::move(surf),
-                       swapchain_info, gpu_.find_max_usable_samples()},
+        render_target_{gpu_.dev(),      gpu_.allocator(), gpu_.create_presentation_queue(),
+                       std::move(surf), swapchain_info,   gpu_.find_max_usable_samples()},
         cmd_buffs_{gpu_.create_cmd_buffs<1>()},
         resource_uploader_{gpu_.dev(), gpu_.allocator(), cmd_buffs_.queue()},
         uniforms_{
@@ -373,13 +372,12 @@ private:
     };
     cmd.pipelineBarrier2(vk::DependencyInfo{}.setImageMemoryBarriers(pre_barriers));
 
-    const auto color_attachment =
-        vk::RenderingAttachmentInfo{}
-            .setImageView(frame.color_view())
-            .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
-            .setLoadOp(vk::AttachmentLoadOp::eClear)
-            .setStoreOp(vk::AttachmentStoreOp::eStore)
-            .setClearValue(clear_color);
+    const auto color_attachment = vk::RenderingAttachmentInfo{}
+                                      .setImageView(frame.color_view())
+                                      .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
+                                      .setLoadOp(vk::AttachmentLoadOp::eClear)
+                                      .setStoreOp(vk::AttachmentStoreOp::eStore)
+                                      .setClearValue(clear_color);
 
     cmd.beginRendering(
         vk::RenderingInfo{}
@@ -433,14 +431,10 @@ private:
         vk::ImageLayout::eTransferDstOptimal,
         vk::ImageResolve{}
             .setSrcSubresource(
-                vk::ImageSubresourceLayers{}
-                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                    .setLayerCount(1)
+                vk::ImageSubresourceLayers{}.setAspectMask(vk::ImageAspectFlagBits::eColor).setLayerCount(1)
             )
             .setDstSubresource(
-                vk::ImageSubresourceLayers{}
-                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                    .setLayerCount(1)
+                vk::ImageSubresourceLayers{}.setAspectMask(vk::ImageAspectFlagBits::eColor).setLayerCount(1)
             )
             .setExtent(vk::Extent3D{extent.width, extent.height, 1})
     );
