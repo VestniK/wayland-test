@@ -2,17 +2,17 @@ module;
 
 #include <span>
 
+#include <GLES2/gl2.h>
+
 #include <glm/ext.hpp>
 #include <glm/glm.hpp>
-
-#include <libs/gles2/resource.hpp>
-#include <libs/gles2/textures.hpp>
 
 #include <apps/colorcube/shaders.hpp>
 
 export module colorcube.shader_pipeline;
 
 import colorcube.mesh_data;
+import gles2;
 
 namespace {
 

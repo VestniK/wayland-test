@@ -1,4 +1,4 @@
-#pragma once
+module;
 
 #include <GLES2/gl2.h>
 
@@ -7,7 +7,9 @@
 
 #include <libs/memtricks/member.hpp>
 
-namespace gl {
+export module gles2:attrib;
+
+export namespace gl {
 
 template <typename T>
 class attrib_location {

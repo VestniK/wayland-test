@@ -1,4 +1,4 @@
-#pragma once
+module;
 
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/mat4x4.hpp>
@@ -7,7 +7,9 @@
 
 #include <GLES2/gl2.h>
 
-namespace gl {
+export module gles2:uniform;
+
+export namespace gl {
 
 template <typename T>
 class uniform_location {

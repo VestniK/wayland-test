@@ -1,6 +1,7 @@
-#pragma once
+module;
 
 #include <algorithm>
+#include <cassert>
 #include <compare>
 #include <concepts>
 #include <span>
@@ -8,7 +9,9 @@
 
 #include <GLES2/gl2.h>
 
-namespace gl {
+export module gles2:resource_handle;
+
+export namespace gl {
 
 template <typename T>
 concept resource_handle =

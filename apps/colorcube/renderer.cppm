@@ -6,13 +6,14 @@ module;
 #include <chrono>
 #include <span>
 
+#include <GLES2/gl2.h>
+
 #include <glm/mat4x4.hpp>
 
 #include <libs/anime/anime.hpp>
 #include <libs/anime/clock.hpp>
 #include <libs/geom/geom.hpp>
 #include <libs/geom/hexagon_tiles.hpp>
-#include <libs/gles2/textures.hpp>
 
 #include <apps/colorcube/shaders.hpp>
 
@@ -21,6 +22,7 @@ export module colorcube.renderer;
 import colorcube.controller;
 import colorcube.mesh_data;
 import colorcube.shader_pipeline;
+import gles2;
 
 using namespace std::literals;
 

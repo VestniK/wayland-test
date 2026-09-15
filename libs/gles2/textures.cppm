@@ -1,16 +1,20 @@
-#pragma once
+module;
 
 #include <cassert>
 #include <cstddef>
+#include <span>
 #include <type_traits>
 
 #include <GLES2/gl2.h>
 
 #include <libs/geom/geom.hpp>
-#include <libs/gles2/resource.hpp>
-#include <libs/gles2/uniform.hpp>
 
-namespace gl {
+export module gles2:textures;
+
+import :resource;
+import :uniform;
+
+export namespace gl {
 
 enum class texel_format { rgb = GL_RGB, rgba = GL_RGBA };
 

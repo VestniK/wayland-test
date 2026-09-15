@@ -2,11 +2,13 @@
 #include <ranges>
 #include <vector>
 
+#include <GLES2/gl2.h>
+
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_container_properties.hpp>
 #include <catch2/matchers/catch_matchers_contains.hpp>
 
-#include <libs/gles2/resource.hpp>
+import gles2;
 
 using namespace Catch::Matchers;
 
