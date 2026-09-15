@@ -1,4 +1,4 @@
-#pragma once
+module;
 
 #include <concepts>
 #include <expected>
@@ -6,7 +6,9 @@
 
 #include <catch2/matchers/catch_matchers_templated.hpp>
 
-template <typename T>
+export module testmatchers:expected;
+
+export template <typename T>
 class expected_matcher : public Catch::Matchers::MatcherGenericBase {
 public:
   explicit expected_matcher(const T& val) : expectation_{val} {}
@@ -32,14 +34,14 @@ private:
   T expectation_;
 };
 
-template <typename M>
+export template <typename M>
 auto expected_matches(const M& matcher) {
   return expected_matcher<M>(matcher);
 }
 
-template <typename T>
+export template <typename T>
 auto is_expected(const T& val) {
   return expected_matcher<std::decay_t<T>>(val);
 }
 
-auto is_expected(const char* val) { return expected_matcher<const char*>(val); }
+export auto is_expected(const char* val) { return expected_matcher<const char*>(val); }

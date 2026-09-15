@@ -13,9 +13,9 @@
 #include <catch2/matchers/catch_matchers_quantifiers.hpp>
 #include <catch2/matchers/catch_matchers_range_equals.hpp>
 
-#include <testing/matchers/ranges.hpp>
-
 #include "split_shaders.hpp"
+
+import testmatchers;
 
 using Catch::Generators::from_range;
 using Catch::Matchers::IsEmpty;

@@ -19,3 +19,4 @@ cpp_unit(
 tool_target(shaders2consts)
 set_property(TARGET shaders2consts PROPERTY CXX_SCAN_FOR_MODULES On)
 set_property(TARGET shaders2consts.lib PROPERTY CXX_SCAN_FOR_MODULES On)
+set_property(TARGET shaders2consts.test PROPERTY CXX_SCAN_FOR_MODULES On)

@@ -1,6 +1,5 @@
 # Without coroutines
 
-* `testing/matchers`
 * `testing/printers`
 * `tools/shader2consts`
 * `libs/memtricks` blocked by `libs/geom`
@@ -23,3 +22,4 @@
  * `libs/img`
  * `libs/sfx`
  * `libs/xdg`
+ * `testing/matchers`

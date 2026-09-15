@@ -1,4 +1,4 @@
-#pragma once
+module;
 
 #include <compare>
 #include <concepts>
@@ -8,14 +8,16 @@
 
 #include <fmt/format.h>
 
-template <typename E>
+export module testmatchers:ordering;
+
+export template <typename E>
 concept ordering_category = std::same_as<E, std::strong_ordering> || std::same_as<E, std::weak_ordering> ||
                             std::same_as<E, std::partial_ordering>;
 
-template <ordering_category Cat, const Cat&... Ops>
+export template <ordering_category Cat, const Cat&... Ops>
 struct format_str;
 
-template <ordering_category Cat, const Cat&... Ops>
+export template <ordering_category Cat, const Cat&... Ops>
 constexpr const char* format_str_v = format_str<Cat, Ops...>::value;
 
 // strong_ordering
@@ -103,7 +105,7 @@ struct format_str<std::weak_ordering, std::weak_ordering::equivalent> {
 
 // Matchers
 
-template <ordering_category Cat, std::three_way_comparable<Cat> T, const Cat&... Co>
+export template <ordering_category Cat, std::three_way_comparable<Cat> T, const Cat&... Co>
 class order_matcher : public Catch::Matchers::MatcherGenericBase {
 public:
   explicit order_matcher(const T& val) : expectation_{val} {}
@@ -118,29 +120,29 @@ private:
   T expectation_;
 };
 
-template <std::three_way_comparable<std::strong_ordering> T>
+export template <std::three_way_comparable<std::strong_ordering> T>
 auto gt(const T& val) {
   return order_matcher<std::strong_ordering, std::decay_t<T>, std::strong_ordering::greater>(val);
 }
 
-template <std::three_way_comparable<std::strong_ordering> T>
+export template <std::three_way_comparable<std::strong_ordering> T>
 auto ge(const T& val) {
   return order_matcher<
       std::strong_ordering, std::decay_t<T>, std::strong_ordering::greater, std::strong_ordering::equal>(val);
 }
 
-template <std::three_way_comparable<std::strong_ordering> T>
+export template <std::three_way_comparable<std::strong_ordering> T>
 auto lt(const T& val) {
   return order_matcher<std::strong_ordering, std::decay_t<T>, std::strong_ordering::less>(val);
 }
 
-template <std::three_way_comparable<std::strong_ordering> T>
+export template <std::three_way_comparable<std::strong_ordering> T>
 auto le(const T& val) {
   return order_matcher<
       std::strong_ordering, std::decay_t<T>, std::strong_ordering::less, std::strong_ordering::equal>(val);
 }
 
-template <std::three_way_comparable<std::strong_ordering> T>
+export template <std::three_way_comparable<std::strong_ordering> T>
 auto eq(const T& val) {
   return order_matcher<std::strong_ordering, std::decay_t<T>, std::strong_ordering::equal>(val);
 }

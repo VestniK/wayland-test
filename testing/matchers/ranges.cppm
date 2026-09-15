@@ -1,4 +1,4 @@
-#pragma once
+module;
 
 #include <concepts>
 #include <ranges>
@@ -6,7 +6,9 @@
 
 #include <catch2/matchers/catch_matchers_templated.hpp>
 
-class unique_range_matcher : public Catch::Matchers::MatcherGenericBase {
+export module testmatchers:ranges;
+
+export class unique_range_matcher : public Catch::Matchers::MatcherGenericBase {
 public:
   template <std::ranges::input_range R>
   bool match(const R& val) const {
@@ -23,4 +25,4 @@ public:
   std::string describe() const override { return "All elements are unique"; }
 };
 
-auto are_unique() { return unique_range_matcher{}; }
+export auto are_unique() { return unique_range_matcher{}; }
