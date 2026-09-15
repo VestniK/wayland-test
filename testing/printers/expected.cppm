@@ -1,9 +1,11 @@
-#pragma once
+module;
 
 #include <expected>
 #include <string>
 
 #include <catch2/catch_tostring.hpp>
+
+export module testprinters:expected;
 
 namespace Catch {
 template <typename T, typename E>

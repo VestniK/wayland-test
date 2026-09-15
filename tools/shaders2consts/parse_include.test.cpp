@@ -5,11 +5,10 @@
 #include <catch2/generators/catch_generators.hpp>
 #include <catch2/matchers/catch_matchers.hpp>
 
-#include <testing/printers/expected.hpp>
-
 #include "parse_include.hpp"
 
 import testmatchers;
+import testprinters;
 
 using namespace std::literals;
 namespace fs = std::filesystem;
