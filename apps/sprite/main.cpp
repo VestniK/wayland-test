@@ -5,11 +5,6 @@
 
 #include <spdlog/spdlog.h>
 
-#include <wayland-client.h>
-
-#include <thinsys/io/io.hpp>
-#include <thinsys/io/mmap.hpp>
-
 #include <libs/corort/executors.hpp>
 #include <libs/wlwnd/animation_window.hpp>
 #include <libs/wlwnd/event_loop.hpp>

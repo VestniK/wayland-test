@@ -1,24 +1,17 @@
 module;
 
-#include <algorithm>
 #include <filesystem>
 #include <memory>
-#include <optional>
 #include <span>
 
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_raii.hpp>
 
-#include <spdlog/spdlog.h>
-
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/mat4x4.hpp>
-#include <glm/vec2.hpp>
-#include <glm/vec3.hpp>
 
 #include <libs/anime/clock.hpp>
 #include <libs/geom/geom.hpp>
-#include <libs/memtricks/member.hpp>
 #include <libs/memtricks/projections.hpp>
 
 export module castle.prepare_instance;

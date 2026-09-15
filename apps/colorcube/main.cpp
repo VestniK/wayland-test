@@ -1,11 +1,8 @@
 #include <iostream>
 #include <span>
 
-#include <spdlog/spdlog.h>
-
 #include <asio/awaitable.hpp>
 #include <asio/experimental/awaitable_operators.hpp>
-#include <asio/static_thread_pool.hpp>
 
 #include <apps/colorcube/draw_scene.hpp>
 #include <apps/colorcube/listen_gamepad.hpp>

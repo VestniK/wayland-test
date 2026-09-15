@@ -2,10 +2,6 @@ module;
 
 #include <Tracy.hpp>
 
-#include <cassert>
-#include <chrono>
-#include <span>
-
 #include <GLES2/gl2.h>
 
 #include <glm/mat4x4.hpp>
@@ -14,8 +10,6 @@ module;
 #include <libs/anime/clock.hpp>
 #include <libs/geom/geom.hpp>
 #include <libs/geom/hexagon_tiles.hpp>
-
-#include <apps/colorcube/shaders.hpp>
 
 export module colorcube.renderer;
 

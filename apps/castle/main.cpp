@@ -1,11 +1,7 @@
 #include <iostream>
 #include <span>
 
-#include <spdlog/spdlog.h>
-
 #include <asio/awaitable.hpp>
-#include <asio/experimental/awaitable_operators.hpp>
-#include <asio/static_thread_pool.hpp>
 
 #include <apps/castle/draw_scene.hpp>
 
@@ -14,7 +10,6 @@
 import cli;
 
 using namespace std::literals;
-using namespace asio::experimental::awaitable_operators;
 
 namespace {
 

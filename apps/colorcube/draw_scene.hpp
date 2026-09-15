@@ -1,8 +1,6 @@
 #pragma once
 
 #include <asio/awaitable.hpp>
-#include <asio/io_context.hpp>
-#include <asio/static_thread_pool.hpp>
 
 #include <libs/corort/executors.hpp>
 
