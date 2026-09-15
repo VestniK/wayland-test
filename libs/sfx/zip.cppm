@@ -1,8 +1,10 @@
-#pragma once
+module;
 
 #include <cstdint>
 
-namespace sfx::zip {
+export module sfx:zip;
+
+export namespace sfx::zip {
 
 enum class compression : uint16_t {
   stored = 0,                  // The file is stored (no compression)

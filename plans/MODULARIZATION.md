@@ -1,6 +1,5 @@
 # Without coroutines
 
-* `libs/sfx`
 * `testing/matchers`
 * `testing/printers`
 * `tools/shader2consts`
@@ -22,4 +21,5 @@
  * `libs/eglctx`
  * `libs/gles2`
  * `libs/img`
+ * `libs/sfx`
  * `libs/xdg`

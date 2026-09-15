@@ -1,14 +1,48 @@
 /// Partial implementation of ZIP archive specs:
 /// https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT relies on the
 /// known subset of ZIP features used to append SFX-zip resources to binary
-#include "sfx.hpp"
-#include "zip.hpp"
+module;
+
+#include <filesystem>
+#include <unordered_map>
 
 #include <thinsys/io/input.hpp>
 #include <thinsys/io/io.hpp>
 #include <thinsys/io/span_io.hpp>
 
 #include <libs/memtricks/object_bytes.hpp>
+
+export module sfx:archive;
+
+import :zip;
+
+export namespace sfx {
+
+class archive {
+public:
+  struct entry {
+    size_t size = 0;
+    size_t offset = 0;
+    bool offset_is_adjusted = false;
+  };
+
+  const std::unordered_map<fs::path, entry>& entries() const noexcept { return entries_; }
+
+  thinsys::io::file_descriptor& open(entry& e);
+  thinsys::io::file_descriptor& open(const fs::path& path);
+
+  static archive open_self();
+
+private:
+  archive(std::unordered_map<fs::path, entry> entries, thinsys::io::file_descriptor fd)
+      : entries_{std::move(entries)}, fd_{std::move(fd)} {}
+
+private:
+  std::unordered_map<fs::path, entry> entries_;
+  thinsys::io::file_descriptor fd_;
+};
+
+} // namespace sfx
 
 namespace sfx {
 

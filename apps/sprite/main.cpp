@@ -11,7 +11,6 @@
 #include <thinsys/io/mmap.hpp>
 
 #include <libs/corort/executors.hpp>
-#include <libs/sfx/sfx.hpp>
 #include <libs/wlwnd/animation_window.hpp>
 #include <libs/wlwnd/event_loop.hpp>
 #include <libs/wlwnd/framebuf.hpp>
@@ -20,6 +19,7 @@
 
 import cli;
 import img;
+import sfx;
 
 namespace {
 

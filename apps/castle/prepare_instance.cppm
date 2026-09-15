@@ -1,6 +1,7 @@
 module;
 
 #include <algorithm>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <span>
@@ -19,13 +20,15 @@ module;
 #include <libs/geom/geom.hpp>
 #include <libs/memtricks/member.hpp>
 #include <libs/memtricks/projections.hpp>
-#include <libs/sfx/sfx.hpp>
 
 export module castle.prepare_instance;
 
 import castle.scene;
 import img;
+import sfx;
 import vlk;
+
+namespace fs = std::filesystem;
 
 export struct renderer_iface {
   virtual void resize(size sz) = 0;
