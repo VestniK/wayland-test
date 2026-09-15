@@ -1,6 +1,7 @@
 module;
 
 #include <array>
+#include <memory>
 
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_raii.hpp>
@@ -24,10 +25,9 @@ public:
                           .setCommandPool(*this)
                           .setLevel(vk::CommandBufferLevel::ePrimary)
                           .setCommandBufferCount(N);
-    // TODO: std::start_lifetime_as instead of reinterpret_casting
     dev.getDispatcher()->vkAllocateCommandBuffers(
         static_cast<VkDevice>(*dev), &static_cast<VkCommandBufferAllocateInfo&>(alloc_info),
-        reinterpret_cast<VkCommandBuffer*>(bufs_.data())
+        std::start_lifetime_as<VkCommandBuffer>(bufs_.data())
     );
   }
 
