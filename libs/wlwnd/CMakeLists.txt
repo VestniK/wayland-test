@@ -22,8 +22,8 @@ cpp_unit(
 )
 target_wl_protocol(wlwnd
   NAME xdg-shell
-  URL https://gitlab.freedesktop.org/wayland/wayland-protocols/-/raw/1.36/stable/xdg-shell/xdg-shell.xml?ref_type=tags
-  SHA256 454c96a942bfd7b21acdceb74d189cee85858afb7e7d2274964c94f13616f69f
+  URL https://gitlab.freedesktop.org/wayland/wayland-protocols/-/raw/1.49/stable/xdg-shell/xdg-shell.xml?ref_type=tags
+  SHA256 7ba7f9c8473deee674cb1f154a18abd0bb0cc072604fc055b0c15e459fc4c7df
 )
 target_wl_protocol(wlwnd
   NAME ivi-application
