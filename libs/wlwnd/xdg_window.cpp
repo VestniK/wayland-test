@@ -33,6 +33,8 @@ xdg_surface_listener toplevel_window::surface_listener = {.configure = toplevel_
 wl_surface_listener toplevel_window::surface_output_listener = {
     .enter = toplevel_window::enter_output,
     .leave = toplevel_window::leave_output,
+    .preferred_buffer_scale = toplevel_window::preferred_buffer_scale,
+    .preferred_buffer_transform = toplevel_window::preferred_buffer_transform,
 };
 
 void toplevel_window::configure_surface(void*, xdg_surface* surf, uint32_t serial) {
@@ -63,5 +65,15 @@ void toplevel_window::leave_output(void* data, wl_surface*, wl_output* output) {
   auto* self = reinterpret_cast<delegate*>(data);
   self->display(*output);
 }
+
+void toplevel_window::preferred_buffer_scale(
+    void* data [[maybe_unused]], struct wl_surface* wl_surface [[maybe_unused]],
+    int32_t factor [[maybe_unused]]
+) {}
+
+void toplevel_window::preferred_buffer_transform(
+    void* data [[maybe_unused]], struct wl_surface* wl_surface [[maybe_unused]],
+    uint32_t transform [[maybe_unused]]
+) {}
 
 } // namespace xdg

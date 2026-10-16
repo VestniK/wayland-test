@@ -38,6 +38,8 @@ private:
   static void wm_capabilities(void* data, xdg_toplevel* xdg_toplevel, wl_array* capabilities);
   static void enter_output(void* data, wl_surface*, wl_output* output);
   static void leave_output(void* data, wl_surface*, wl_output* output);
+  static void preferred_buffer_scale(void* data, struct wl_surface* wl_surface, int32_t factor);
+  static void preferred_buffer_transform(void* data, struct wl_surface* wl_surface, uint32_t transform);
 
   static xdg_toplevel_listener toplevel_listener;
   static xdg_surface_listener surface_listener;
