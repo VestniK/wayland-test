@@ -2,7 +2,9 @@
 #include <libs/wlwnd/vsync_frames.hpp>
 
 vsync_frames::vsync_frames(event_queue& queue, wl_surface& surf, std::stop_token& stop)
-    : queue_{queue}, surf_{surf}, frame_cb_{wl_surface_frame(&surf)}, stop_{stop} {}
+    : queue_{queue}, surf_{surf}, frame_cb_{wl_surface_frame(&surf)}, stop_{stop} {
+  wl_surface_commit(&surf);
+}
 
 std::generator<frames_clock::time_point> vsync_frames::iter() {
   while (!stop_.stop_requested()) {

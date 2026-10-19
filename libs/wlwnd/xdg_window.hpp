@@ -26,7 +26,10 @@ public:
 
   wl_surface& get_surface() { return *surface_; }
 
-  void maximize() { xdg_toplevel_set_maximized(toplevel_.get()); }
+  void maximize() {
+    xdg_toplevel_set_maximized(toplevel_.get());
+    wl_surface_commit(surface_.get());
+  }
   void set_delegate(delegate* delegate) noexcept;
   void set_delegate_queue(wl_event_queue& queue) noexcept;
 
