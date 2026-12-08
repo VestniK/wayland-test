@@ -1,11 +1,11 @@
 #pragma once
 
-#include <asio/io_context.hpp>
-#include <asio/static_thread_pool.hpp>
+#include <boost/capy/ex/thread_pool.hpp>
+#include <boost/corosio/io_context.hpp>
 
 namespace co {
 
-using pool_executor = asio::thread_pool::executor_type;
-using io_executor = asio::io_context::executor_type;
+using pool_executor = boost::capy::thread_pool::executor_type;
+using io_executor = boost::corosio::io_context::executor_type;
 
 } // namespace co

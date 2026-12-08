@@ -26,8 +26,8 @@ public:
 
   std::error_code check() noexcept;
 
-  asio::awaitable<sized_window<shell_window>>
-  create_maximized_window(event_loop& eloop, asio::io_context::executor_type io_exec);
+  boost::capy::task<sized_window<shell_window>>
+  create_maximized_window(event_loop& eloop, boost::corosio::io_context::executor_type io_exec);
 
   sized_window<shell_window> create_window(event_loop& eloop, size sz);
 

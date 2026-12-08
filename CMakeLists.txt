@@ -16,13 +16,7 @@ include(cmake/canonical_project.cmake)
 include(cmake/sanitizers.cmake)
 include(cmake/wayland_protocols.cmake)
 include(cmake/zip_sfx.cmake)
-include(FetchContent)
-FetchContent_Declare(
-  thinsys
-  GIT_REPOSITORY https://github.com/VestniK/thinsys.git
-  GIT_TAG 12eb216f39746d1ea6472626b0673ff3bd71a260
-  OVERRIDE_FIND_PACKAGE
-)
+include(cmake/fetch_content_deps.cmake)
 
 add_subdirectory(tools)
 add_subdirectory(testing)

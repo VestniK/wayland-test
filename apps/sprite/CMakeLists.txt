@@ -1,4 +1,3 @@
-find_package(asio REQUIRED)
 find_package(Catch2 REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(thinsys REQUIRED)
@@ -7,7 +6,6 @@ cpp_unit(
   NAME sprite
   STD cxx_std_26
   LIBS
-    asio::asio
     cli
     corort
     img

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <asio/awaitable.hpp>
-#include <asio/io_context.hpp>
+#include <boost/capy/task.hpp>
+#include <boost/corosio/io_context.hpp>
 
 #include <libs/sync/heartbeat.hpp>
 
@@ -44,9 +44,9 @@ public:
 
   event_queue make_queue() noexcept { return event_queue{*this}; }
 
-  asio::awaitable<void> dispatch_once(asio::io_context::executor_type exec);
+  boost::capy::task<void> dispatch_once(boost::corosio::io_context::executor_type exec);
   template <std::predicate Pred>
-  asio::awaitable<void> dispatch_while(asio::io_context::executor_type exec, Pred&& pred) {
+  boost::capy::task<void> dispatch_while(boost::corosio::io_context::executor_type exec, Pred&& pred) {
     while (pred())
       co_await dispatch_once(exec);
     co_return;

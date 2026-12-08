@@ -5,11 +5,11 @@
 #include <stop_token>
 #include <thread>
 
+#include <boost/capy/task.hpp>
+
 #include <catch2/benchmark/catch_benchmark.hpp>
 #include <catch2/catch_template_test_macros.hpp>
 #include <catch2/catch_test_macros.hpp>
-
-#include <asio/post.hpp>
 
 #include <libs/geom/geom.hpp>
 
@@ -61,6 +61,16 @@ std::vector<int> make_some_nums(size_t count) {
   while (count-- > 0)
     vals.push_back(dist(gen));
   return vals;
+}
+
+// A named coroutine instead of an immediately-invoked coroutine lambda:
+// the latter's closure is a temporary whose lifetime ends with the launch
+// expression, leaving the coroutine frame referencing a dead stack slot.
+template <typename Channel>
+boost::capy::task<void> update_from_pool(Channel& channel, std::latch& latch) {
+  latch.arrive_and_wait();
+  channel.update({100, 500});
+  co_return;
 }
 
 } // namespace
@@ -150,10 +160,8 @@ TEMPLATE_TEST_CASE("value_update_channel", "", mutex_value_update_channel<size>,
 
     WHEN("value is set in another thread") {
       std::latch latch{2};
-      asio::post(executors_environment::pool_executor(), [&channel, &latch] {
-        latch.arrive_and_wait();
-        channel.update({100, 500});
-      });
+
+      auto fut = executors_environment::run<void>()(update_from_pool(channel, latch));
 
       THEN("get_update will eventually return the value set") {
         std::optional<size> val;

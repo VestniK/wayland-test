@@ -4,10 +4,8 @@
 #include <thread>
 #include <variant>
 
-#include <asio/awaitable.hpp>
-#include <asio/co_spawn.hpp>
-#include <asio/io_context.hpp>
-#include <asio/static_thread_pool.hpp>
+#include <boost/capy/ex/run_async.hpp>
+#include <boost/capy/task.hpp>
 
 #include <spdlog/cfg/env.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
@@ -32,7 +30,7 @@ void setup_logger(const std::string& app_name) {
 
 namespace co {
 
-extern asio::awaitable<int> main(io_executor io_exec, pool_executor pool_exec, std::span<char*> args);
+extern boost::capy::task<int> main(io_executor io_exec, pool_executor pool_exec, std::span<char*> args);
 extern unsigned min_threads;
 
 } // namespace co
@@ -40,25 +38,19 @@ extern unsigned min_threads;
 int main(int argc, char** argv) {
   setup_logger(std::filesystem::path{argv[0]}.filename().string());
 
-  asio::io_context io;
-  asio::static_thread_pool pool{std::max(co::min_threads, std::thread::hardware_concurrency()) - 1};
+  boost::corosio::io_context io;
+  boost::capy::thread_pool pool{std::max(co::min_threads, std::thread::hardware_concurrency()) - 1};
 
   std::variant<std::monostate, int, std::exception_ptr> rc;
-  asio::co_spawn(
-      io, co::main(io.get_executor(), pool.get_executor(), {argv, argv + argc}),
-      [&rc](std::exception_ptr err, int ec) {
-        if (err)
-          rc = std::move(err);
-        else
-          rc = ec;
-      }
-  );
-  asio::post(pool, [&io, &pool] {
-    io.run();
-    pool.stop();
-  });
-  pool.attach();
-  pool.wait();
+  boost::capy::run_async(
+    io.get_executor(),
+    [&rc](int res) {rc = res;},
+    [&rc](std::exception_ptr ep) {rc = std::move(ep);}
+  )(co::main(io.get_executor(), pool.get_executor(), {argv, argv + argc}));
+
+  io.run();
+  pool.stop();
+  pool.join();
 
   switch (rc.index()) {
   case 0:

@@ -1,4 +1,5 @@
-find_package(asio REQUIRED)
+find_package(capy REQUIRED)
+find_package(corosio REQUIRED)
 find_package(Catch2 REQUIRED)
 find_package(spdlog REQUIRED)
 
@@ -9,7 +10,8 @@ cpp_unit(
   NAME corort
   STD cxx_std_26
   LIBS
-    asio::asio
+    boost_capy
+    boost_corosio
     spdlog::spdlog
     PkgConfig::SYSTEMD
   TEST_LIBS

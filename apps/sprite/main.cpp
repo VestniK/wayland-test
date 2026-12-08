@@ -1,8 +1,6 @@
 #include <iostream>
 #include <span>
 
-#include <asio/awaitable.hpp>
-
 #include <spdlog/spdlog.h>
 
 #include <libs/corort/executors.hpp>
@@ -55,7 +53,7 @@ namespace co {
 
 unsigned min_threads = 3;
 
-asio::awaitable<int> main(io_executor io_exec, pool_executor pool_exec, std::span<char*> args) {
+boost::capy::task<int> main(io_executor io_exec, pool_executor pool_exec, std::span<char*> args) {
   if (get_flag(args, "-h")) {
     args::usage<opts>(args[0], std::cout);
     std::cout << '\n';

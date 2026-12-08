@@ -37,8 +37,8 @@ std::error_code gui_shell::check() noexcept {
   return {};
 }
 
-asio::awaitable<sized_window<shell_window>>
-gui_shell::create_maximized_window(event_loop& eloop, asio::io_context::executor_type io_exec) {
+boost::capy::task<sized_window<shell_window>>
+gui_shell::create_maximized_window(event_loop& eloop, boost::corosio::io_context::executor_type io_exec) {
   struct : xdg::delegate {
     void resize(size sz) override { wnd_size = sz; }
     void close() override { closed = true; }
