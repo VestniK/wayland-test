@@ -3,6 +3,7 @@
 #include <mutex>
 #include <random>
 #include <stop_token>
+#include <thread>
 
 #include <catch2/benchmark/catch_benchmark.hpp>
 #include <catch2/catch_template_test_macros.hpp>
@@ -201,27 +202,24 @@ class bench_producer {
 public:
   template <typename Channel>
   void start(Channel& channel) {
-    asio::post(
-        executors_environment::pool_executor(),
-        [&channel, vals = make_some_nums(0xffffff), &start = start_, stop = stop_.get_token()] {
-          start.arrive_and_wait();
-          do {
-            for (int v : vals)
-              channel.update(v);
-          } while (!stop.stop_requested());
-        }
-    );
+    worker_ = std::jthread{&bench_producer::do_produce<Channel>, std::ref(start_), std::ref(channel)};
     start_.arrive_and_wait();
   }
 
-  ~bench_producer() noexcept {
-    stop_.request_stop();
-    executors_environment::wait_pool_tasks_done();
+private:
+  template <typename Channel>
+  static void do_produce(std::stop_token stop, std::latch& start, Channel& channel) {
+    const auto vals = make_some_nums(0xffffff);
+    start.arrive_and_wait();
+    do {
+      for (int v : vals)
+        channel.update(v);
+    } while (!stop.stop_requested());
   }
 
 private:
-  std::stop_source stop_;
   std::latch start_{2};
+  std::jthread worker_{};
 };
 
 } // namespace
