@@ -32,7 +32,7 @@ draw_scene(co::io_executor io_exec, co::pool_executor pool_exec, const char* wl_
   wl::gui_shell shell{eloop};
 
   animation_window wnd{
-      eloop.make_queue(), pool_exec, co_await shell.create_maximized_window(eloop, io_exec),
+      eloop.make_queue(), co_await shell.create_maximized_window(eloop, io_exec),
       make_vk_animation_function()
   };
 

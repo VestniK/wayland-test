@@ -19,7 +19,7 @@ asio::awaitable<void> draw_scene(
   wl::gui_shell shell{eloop};
 
   animation_window wnd{
-      eloop.make_queue(), pool_exec, co_await shell.create_maximized_window(eloop, io_exec),
+      eloop.make_queue(), co_await shell.create_maximized_window(eloop, io_exec),
       make_gles_animation_function<scene_renderer>(std::cref(controller))
   };
 

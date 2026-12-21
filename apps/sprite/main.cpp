@@ -73,7 +73,7 @@ asio::awaitable<int> main(io_executor io_exec, pool_executor pool_exec, std::spa
   const size sz = img.size();
 
   animation_window wnd{
-      eloop.make_queue(), pool_exec, shell.create_window(eloop, sz),
+      eloop.make_queue(), shell.create_window(eloop, sz),
       make_animation_function(*shell.get_shm(), std::move(img))
   };
 
