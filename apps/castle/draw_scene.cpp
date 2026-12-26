@@ -26,14 +26,13 @@ animation_function make_vk_animation_function() {
   };
 }
 
-asio::awaitable<void>
+boost::capy::task<void>
 draw_scene(co::io_executor io_exec, co::pool_executor pool_exec, const char* wl_display) {
   event_loop eloop{wl_display};
   wl::gui_shell shell{eloop};
 
   animation_window wnd{
-      eloop.make_queue(), co_await shell.create_maximized_window(eloop, io_exec),
-      make_vk_animation_function()
+      eloop.make_queue(), co_await shell.create_maximized_window(eloop, io_exec), make_vk_animation_function()
   };
 
   co_await eloop.dispatch_while(io_exec, [&] {

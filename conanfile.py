@@ -6,7 +6,6 @@ class Deps(ConanFile):
     generators = "CMakeDeps"
 
     def requirements(self):
-        self.requires("asio/1.38.2")
         self.requires("glm/cci.20230113")
         self.requires("libpng/1.6.58")
         self.requires("mp-units/2.5.0", options={'std_format': True})

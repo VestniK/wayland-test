@@ -1,12 +1,11 @@
 #pragma once
 
-#include <array>
 #include <filesystem>
-#include <type_traits>
+#include <functional>
 
-#include <asio/awaitable.hpp>
-#include <asio/io_context.hpp>
-#include <asio/posix/stream_descriptor.hpp>
+#include <boost/capy/task.hpp>
+#include <boost/corosio/io_context.hpp>
+#include <boost/corosio/posix_stream_descriptor.hpp>
 
 #include <libs/sync/channel.hpp>
 
@@ -19,7 +18,7 @@ public:
   using key_handler = std::function<void(gamepad::key, bool)>;
   using axis2d_handler = std::function<void(gamepad::axis, gamepad::axis2d_state)>;
   using axis3d_handler = std::function<void(gamepad::axis, gamepad::axis3d_state)>;
-  evdev_gamepad(asio::io_context::executor_type io_executor, const std::filesystem::path& devnode);
+  evdev_gamepad(boost::corosio::io_context::executor_type io_executor, const std::filesystem::path& devnode);
 
   evdev_gamepad(const evdev_gamepad&) = delete;
   evdev_gamepad(evdev_gamepad&&) = delete;
@@ -37,10 +36,10 @@ public:
   void set_axis_handler(axis3d_handler&& val) { axis3d_handler_ = std::move(val); }
 
 private:
-  asio::awaitable<void> watch_device(asio::io_context::executor_type io_executor);
+  boost::capy::task<void> watch_device();
 
 private:
-  asio::posix::stream_descriptor dev_;
+  boost::corosio::posix_stream_descriptor dev_;
   key_handler key_handler_;
   axis2d_handler axis2d_handler_;
   axis3d_handler axis3d_handler_;

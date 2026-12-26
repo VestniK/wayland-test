@@ -1,4 +1,5 @@
-find_package(asio REQUIRED)
+find_package(capy REQUIRED)
+find_package(corosio REQUIRED)
 find_package(Catch2 REQUIRED)
 find_package(spdlog REQUIRED)
 find_package(VulkanHeaders REQUIRED COMPONENTS Headers)
@@ -15,7 +16,8 @@ target_sources(castle PRIVATE
     scene.cppm
 )
 target_link_libraries(castle PRIVATE
-  asio::asio
+  boost_capy
+  boost_corosio
   cli
   corort
   img

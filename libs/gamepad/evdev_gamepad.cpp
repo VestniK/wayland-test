@@ -6,10 +6,7 @@
 
 #include <linux/input.h>
 
-#include <asio/bind_cancellation_slot.hpp>
-#include <asio/co_spawn.hpp>
-#include <asio/detached.hpp>
-#include <asio/posix/stream_descriptor.hpp>
+#include <boost/capy/ex/run_async.hpp>
 
 #include <spdlog/spdlog.h>
 
@@ -20,16 +17,17 @@
 using namespace std::literals;
 
 evdev_gamepad::evdev_gamepad(
-    asio::io_context::executor_type io_executor, const std::filesystem::path& devnode
+    boost::corosio::io_context::executor_type io_executor, const std::filesystem::path& devnode
 )
-    : dev_{
-          io_executor,
-          thinsys::io::open(devnode, thinsys::io::mode::read_only | thinsys::io::mode::ndelay).release()
-      } {
-  asio::co_spawn(io_executor, watch_device(io_executor), asio::detached);
+    : dev_{io_executor} {
+  auto fd = thinsys::io::open(devnode, thinsys::io::mode::read_only | thinsys::io::mode::ndelay);
+  if (auto ec = dev_.assign(fd.native_handle()))
+    throw std::system_error{ec, "corosio::posix_stream_descriptor::assign"};
+  fd.release();
+  boost::capy::run_async(io_executor)(watch_device());
 }
 
-asio::awaitable<void> evdev_gamepad::watch_device(asio::io_context::executor_type io_executor) {
+boost::capy::task<void> evdev_gamepad::watch_device() {
   const input_id id = evio::load_dev_id(dev_);
   spdlog::debug(
       "gamepad id: bustype[{}]-vendor[{}]-product[{}]-version[{}]", id.bustype, id.vendor, id.product,
@@ -68,7 +66,7 @@ asio::awaitable<void> evdev_gamepad::watch_device(asio::io_context::executor_typ
     axis2d_handler_(gamepad::axis::HAT2, axes2d[gamepad::axis::HAT2]);
 
   auto events = evio::read_events(dev_);
-  while (const auto chunk = co_await events.async_resume(asio::use_awaitable)) {
+  while (const auto chunk = co_await events.next()) {
     for (const input_event& ev : *chunk) {
       if (ev.type == EV_SYN)
         continue;

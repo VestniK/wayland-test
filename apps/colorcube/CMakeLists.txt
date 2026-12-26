@@ -2,7 +2,8 @@ include(target_shaders)
 
 find_package(Catch2 REQUIRED)
 find_package(spdlog REQUIRED)
-find_package(asio REQUIRED)
+find_package(capy REQUIRED)
+find_package(corosio REQUIRED)
 find_package(Tracy REQUIRED)
 
 add_executable(colorcube
@@ -21,7 +22,8 @@ target_sources(colorcube PRIVATE
 )
 target_link_libraries(colorcube PRIVATE
   anime
-  asio::asio
+  boost_capy
+  boost_corosio
   spdlog::spdlog
   wlwnd
   xdg

@@ -5,7 +5,7 @@ cpp_unit(
   NAME sync
   STD cxx_std_26
   LIBS
-  boost_capy
+    boost_capy
   TEST_LIBS
     Catch2::Catch2
     Catch2::Catch2WithMain

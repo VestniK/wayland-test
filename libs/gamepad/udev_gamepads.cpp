@@ -7,10 +7,6 @@
 
 #include <spdlog/spdlog.h>
 
-#include <asio/co_spawn.hpp>
-#include <asio/posix/stream_descriptor.hpp>
-#include <asio/use_awaitable.hpp>
-
 #include "udev_gamepads.hpp"
 
 using namespace std::literals;
@@ -24,9 +20,9 @@ constexpr auto remove = "remove"sv;
 
 } // namespace notify
 
-struct non_owning_stream_descriptor : asio::posix::stream_descriptor {
-  using asio::posix::stream_descriptor::stream_descriptor;
-  ~non_owning_stream_descriptor() noexcept { this->release(); }
+struct non_owning_stream_descriptor {
+  boost::corosio::posix_stream_descriptor fd;
+  ~non_owning_stream_descriptor() noexcept { (void)fd.release(); }
 };
 
 constexpr auto nullsv = "nullptr"sv;
@@ -66,7 +62,7 @@ udev_gamepads::connected_gamepads::connected_gamepads(udev& udev) : enumerator_{
     throw std::system_error{-ret, std::system_category(), "udev_enumerate_scan_devices"};
 }
 
-asio::awaitable<void> udev_gamepads::watch(asio::io_context::executor_type exec) {
+boost::capy::task<void> udev_gamepads::watch(boost::corosio::io_context::executor_type exec) {
   for (auto [devnode, dev] :
        connected() | std::views::transform([&](udev_list_entry& entry) {
          const char* syspath = udev_list_entry_get_name(&entry);
@@ -81,9 +77,11 @@ asio::awaitable<void> udev_gamepads::watch(asio::io_context::executor_type exec)
     on_add(exec, devnode, *dev);
   }
 
-  non_owning_stream_descriptor conn{exec, udev_monitor_get_fd(monitor_.get())};
+  non_owning_stream_descriptor conn{.fd{exec}};
+  if (auto ec = conn.fd.assign(udev_monitor_get_fd(monitor_.get())))
+    throw std::system_error{ec, "corosio::posix_stream_descriptor::assign"};
   while (true) {
-    co_await conn.async_wait(asio::posix::stream_descriptor::wait_read, asio::use_awaitable);
+    co_await conn.fd.wait(boost::corosio::wait_type::read);
     detail::udev::unique_ptr<udev_device> dev{udev_monitor_receive_device(monitor_.get())};
     if (!dev) {
       continue;
@@ -117,7 +115,9 @@ udev_gamepads::udev_gamepads(
   udev_monitor_enable_receiving(monitor_.get());
 }
 
-void udev_gamepads::on_add(asio::io_context::executor_type exec, std::string_view devnode, udev_device& dev) {
+void udev_gamepads::on_add(
+    boost::corosio::io_context::executor_type exec, std::string_view devnode, udev_device& dev
+) {
   auto [it, inserted] = gamepads_.try_emplace(devnode, exec, devnode);
   if (!inserted) {
     spdlog::warn(

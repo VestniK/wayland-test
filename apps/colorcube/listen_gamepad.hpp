@@ -1,6 +1,6 @@
 #pragma once
 
-#include <asio/awaitable.hpp>
+#include <boost/capy/task.hpp>
 
 #include <libs/corort/executors.hpp>
 
@@ -8,4 +8,4 @@ namespace scene {
 class controller;
 }
 
-asio::awaitable<void> listen_gamepad(co::io_executor io_exec, scene::controller& controller);
+boost::capy::task<void> listen_gamepad(co::io_executor io_exec, scene::controller& controller);

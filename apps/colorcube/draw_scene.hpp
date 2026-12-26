@@ -1,6 +1,6 @@
 #pragma once
 
-#include <asio/awaitable.hpp>
+#include <boost/capy/task.hpp>
 
 #include <libs/corort/executors.hpp>
 
@@ -8,7 +8,7 @@ namespace scene {
 class controller;
 }
 
-asio::awaitable<void> draw_scene(
+boost::capy::task<void> draw_scene(
     co::io_executor io_exec, co::pool_executor pool_exec, const scene::controller& controller,
     const char* wl_display
 );

@@ -11,7 +11,7 @@ import colorcube.renderer;
 import eglctx;
 import xdg;
 
-asio::awaitable<void> draw_scene(
+boost::capy::task<void> draw_scene(
     co::io_executor io_exec, co::pool_executor pool_exec, const scene::controller& controller,
     const char* wl_display
 ) {

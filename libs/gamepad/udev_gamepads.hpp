@@ -8,8 +8,8 @@
 
 #include <libudev.h>
 
-#include <asio/awaitable.hpp>
-#include <asio/io_context.hpp>
+#include <boost/capy/task.hpp>
+#include <boost/corosio/io_context.hpp>
 
 #include <libs/gamepad/evdev_gamepad.hpp>
 
@@ -83,11 +83,11 @@ public:
   );
 
   connected_gamepads connected() { return {*udev_}; }
-  asio::awaitable<void> watch(asio::io_context::executor_type exec);
+  boost::capy::task<void> watch(boost::corosio::io_context::executor_type exec);
   udev& native_handle() const noexcept { return *udev_; }
 
 private:
-  void on_add(asio::io_context::executor_type exec, std::string_view devnode, udev_device& dev);
+  void on_add(boost::corosio::io_context::executor_type exec, std::string_view devnode, udev_device& dev);
   void on_remove(std::string_view devnode, udev_device& dev);
 
 private:
